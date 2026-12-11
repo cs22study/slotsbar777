@@ -6,6 +6,7 @@
   const StoreLib = window.LuckyStore;
   const Idb = window.LuckyIdb;
   const Sound = window.LuckySound;
+  const SlotUI = window.LuckySlotUI;
   const WheelLib = window.LuckyWheel;
   const CardsUI = window.LuckyCardsUI;
   const DigitalUI = window.LuckyDigitalUI;
@@ -19,6 +20,7 @@
   // DOM helpers
   const $ = id => document.getElementById(id);
 
+  let slotCtrl = null;
   let wheelCtrl = null;
   let digitalCtrl = null;
   let cardDeckCtrl = null;
@@ -180,17 +182,21 @@
   function renderStage() {
     const s = store.getState();
     const style = s.settings.drawStyle;
+    const slotStage = $('stageSlot');
     const wheelStage = $('stageWheel');
     const cardStage = $('stageCard');
     const digitalStage = $('stageDigital');
 
+    if (slotStage) slotStage.style.display = style === 'slot' ? 'flex' : 'none';
     wheelStage.style.display = style === 'wheel' ? 'flex' : 'none';
     cardStage.style.display = style === 'card' ? 'flex' : 'none';
     digitalStage.style.display = style === 'digital' ? 'flex' : 'none';
 
     const pool = buildStagePoolItems();
 
-    if (style === 'wheel' && wheelCtrl) {
+    if (style === 'slot' && slotCtrl) {
+      slotCtrl.renderIdle(pool);
+    } else if (style === 'wheel' && wheelCtrl) {
       wheelCtrl.setItems(pool);
       wheelCtrl.resize();
     } else if (style === 'card') {
@@ -320,7 +326,7 @@
       return;
     }
 
-    const styleNames = { wheel: '🎡 轉盤', card: '🃏 抽牌', digital: '⚡ 數位' };
+    const styleNames = { slot: '🎰 777拉吧', wheel: '🎡 轉盤', card: '🃏 抽牌', digital: '⚡ 數位' };
     for (const h of s.history.active) {
       const row = document.createElement('div');
       row.className = 'history-item';
@@ -537,7 +543,42 @@
       dataUrl: firstCard ? firstCard.dataUrl : null
     };
 
-    if (style === 'wheel' && wheelCtrl) {
+    if (style === 'slot' && slotCtrl) {
+      const prePool = buildStagePoolItemsForDraw(drawRes, mode, availSeats, availCards);
+      const slotPool = prePool.items.map(it => Object.assign({}, it, {
+        shortLabel: it.seat !== undefined ? String(it.seat) : undefined
+      }));
+      let targets = [];
+      if (mode === 'seats') {
+        targets = [0, 1, 2].map(i => {
+          const seatVal = drawRes.pickedSeats[i] !== undefined ? drawRes.pickedSeats[i] : firstSeat;
+          return { id: 'seat_' + seatVal, label: seatVal + ' 號', shortLabel: String(seatVal) };
+        });
+      } else if (mode === 'cards') {
+        targets = [0, 1, 2].map(i => {
+          const c = drawRes.pickedCards[i] || firstCard;
+          return { id: c.id, label: c.name, dataUrl: c.dataUrl };
+        });
+      } else {
+        const card1 = drawRes.pickedCards[1] || firstCard;
+        targets = [
+          { id: 'seat_' + firstSeat, label: firstSeat + ' 號', shortLabel: String(firstSeat) },
+          { id: firstCard.id, label: firstCard.name, dataUrl: firstCard.dataUrl },
+          { id: card1.id, label: card1.name, dataUrl: card1.dataUrl }
+        ];
+      }
+      setBusy(true);
+      Sound.leverPull(soundOn);
+      slotCtrl.spin(slotPool, targets, {
+        onTick: step => Sound.slotBlip(soundOn, step),
+        onReelLock: r => Sound.reelLock(soundOn, r),
+        onDone: () => {
+          setBusy(false);
+          renderAll();
+          showWinnerModal(drawRes);
+        }
+      });
+    } else if (style === 'wheel' && wheelCtrl) {
       // Find index in current wheel pool before renderAll removes it
       // Use wheel items matched by seat/card id, or inject if needed
       const prePool = buildStagePoolItemsForDraw(drawRes, mode, availSeats, availCards);
@@ -936,6 +977,9 @@
   }
 
   async function init() {
+    slotCtrl = SlotUI.createSlotController($('slotStageBox'), {
+      onPull: () => triggerDraw()
+    });
     wheelCtrl = WheelLib.createWheelController($('wheelCanvas'), { showImages: true });
     digitalCtrl = DigitalUI.createDigitalController($('digitalStageBox'));
 

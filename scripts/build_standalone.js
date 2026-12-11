@@ -14,6 +14,7 @@ const JS_ORDER = [
   'store.js',
   'idb.js',
   'sound.js',
+  'slot.js',
   'wheel.js',
   'cards.js',
   'digital.js',

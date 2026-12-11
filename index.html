@@ -552,6 +552,260 @@ button, input, select {
   color: #cbd5e1;
 }
 
+/* 777 Fruit Slot Machine Stage */
+.slot-machine-wrap {
+  --slot-cell-h: 118px;
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.slot-cabinet {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 14px 14px 12px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #b91c1c, #7f1d1d 55%, #450a0a);
+  border: 4px solid #f59e0b;
+  box-shadow: 0 16px 34px rgba(127, 29, 29, 0.35), inset 0 2px 10px rgba(255, 255, 255, 0.25);
+}
+
+.slot-cabinet.is-jackpot {
+  border-color: #fde047;
+  box-shadow: 0 0 32px rgba(250, 204, 21, 0.65), inset 0 2px 12px rgba(255, 255, 255, 0.35);
+}
+
+.slot-marquee {
+  text-align: center;
+  margin-bottom: 10px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #1e1b4b, #312e81, #1e1b4b);
+  border: 2px solid #fbbf24;
+}
+
+.slot-marquee-title {
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #fde047;
+  text-shadow: 0 0 10px rgba(253, 224, 71, 0.65);
+}
+
+.slot-bulbs {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 5px;
+}
+
+.slot-bulb {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fde047;
+  box-shadow: 0 0 6px #fde047;
+  animation: bulbPulse 1s infinite alternate;
+}
+
+.slot-bulb:nth-child(even) {
+  animation-delay: 0.5s;
+  background: #fb7185;
+  box-shadow: 0 0 6px #fb7185;
+}
+
+.slot-cabinet.is-spinning .slot-bulb {
+  animation-duration: 0.25s;
+}
+
+@keyframes bulbPulse {
+  from { opacity: 0.35; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1.15); }
+}
+
+.slot-window-frame {
+  position: relative;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #0f172a;
+  border: 3px solid #cbd5e1;
+  box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.75);
+}
+
+.slot-payline-bar {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 50%;
+  height: calc(var(--slot-cell-h) * 0.72);
+  transform: translateY(-50%);
+  border-top: 2px dashed rgba(250, 204, 21, 0.55);
+  border-bottom: 2px dashed rgba(250, 204, 21, 0.55);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.slot-payline-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #facc15;
+  font-size: 0.9rem;
+  font-weight: 900;
+  text-shadow: 0 0 8px rgba(250, 204, 21, 0.8);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.slot-payline-arrow.left { left: 2px; }
+.slot-payline-arrow.right { right: 2px; }
+
+.slot-reels-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.slot-reel-window {
+  position: relative;
+  height: calc(var(--slot-cell-h) * 2.15);
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #cbd5e1 0%, #ffffff 24%, #ffffff 76%, #cbd5e1 100%);
+  border: 2px solid #475569;
+}
+
+.slot-reel-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, transparent 28%, transparent 72%, rgba(15, 23, 42, 0.45) 100%);
+}
+
+.slot-reel-track {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  padding-top: calc(var(--slot-cell-h) * 0.575);
+}
+
+.slot-cell {
+  height: var(--slot-cell-h);
+  flex: 0 0 var(--slot-cell-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 4px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+  gap: 3px;
+}
+
+.slot-cell-img {
+  width: 68%;
+  height: 70%;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.slot-cell-num {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.slot-cell-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #0f172a;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slot-status-bar {
+  margin-top: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #fde047;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-align: center;
+  border: 1px solid rgba(250, 204, 21, 0.4);
+}
+
+/* Pull Lever */
+.slot-lever-mount {
+  flex: 0 0 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.slot-lever-btn {
+  width: 42px;
+  height: 150px;
+  border: 2px solid #94a3b8;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #475569, #1e293b);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 4px;
+  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.3);
+}
+
+.slot-lever-btn:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.slot-lever-arm {
+  width: 10px;
+  height: 92px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #cbd5e1, #ffffff, #94a3b8);
+  position: relative;
+  transform-origin: bottom center;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.slot-lever-btn.is-pulled .slot-lever-arm {
+  transform: scaleY(0.38) translateY(38px);
+}
+
+.slot-lever-knob {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #fca5a5, #ef4444 45%, #991b1b);
+  border: 2px solid #fef2f2;
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.slot-lever-caption {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fde047;
+}
+
 /* Right Side Config Panel */
 .tabs-nav {
   display: grid;
@@ -891,6 +1145,30 @@ button, input, select {
 }
 
 @media (max-width: 520px) {
+  .slot-machine-wrap {
+    --slot-cell-h: 92px;
+    gap: 5px;
+  }
+  .slot-cabinet {
+    padding: 10px 8px 8px;
+  }
+  .slot-window-frame {
+    padding: 8px 10px;
+  }
+  .slot-reels-row {
+    gap: 5px;
+  }
+  .slot-lever-mount {
+    flex: 0 0 34px;
+  }
+  .slot-lever-btn {
+    width: 34px;
+    height: 128px;
+  }
+  .slot-lever-knob {
+    width: 22px;
+    height: 22px;
+  }
   .app-main {
     padding: 10px 10px calc(24px + env(safe-area-inset-bottom));
   }
@@ -948,15 +1226,16 @@ button, input, select {
         <div class="segmented-row">
           <span class="segmented-label">抽取對象</span>
           <div class="segmented-group" role="group" aria-label="抽取對象選擇">
-            <button type="button" class="seg-btn is-active" data-target-mode="seats">🔢 座號 (1-99)</button>
-            <button type="button" class="seg-btn" data-target-mode="cards">🖼️ 資料夾圖卡</button>
+            <button type="button" class="seg-btn is-active" data-target-mode="cards">🖼️ 資料夾圖卡</button>
+            <button type="button" class="seg-btn" data-target-mode="seats">🔢 座號 (1-99)</button>
             <button type="button" class="seg-btn" data-target-mode="combo">✨ 雙重配對</button>
           </div>
         </div>
         <div class="segmented-row">
           <span class="segmented-label">抽牌樣式</span>
           <div class="segmented-group" role="group" aria-label="抽牌樣式選擇">
-            <button type="button" class="seg-btn is-active" data-draw-style="wheel">🎡 幸運轉盤</button>
+            <button type="button" class="seg-btn is-active" data-draw-style="slot">🎰 777水果拉吧</button>
+            <button type="button" class="seg-btn" data-draw-style="wheel">🎡 幸運轉盤</button>
             <button type="button" class="seg-btn" data-draw-style="card">🃏 翻牌抽卡</button>
             <button type="button" class="seg-btn" data-draw-style="digital">⚡ 數位滾輪</button>
           </div>
@@ -982,8 +1261,16 @@ button, input, select {
         </div>
       </div>
 
+      <!-- 777 Fruit Slot Machine View (Default Landing Page) -->
+      <div id="stageSlot" class="stage-viewport">
+        <div id="slotStageBox" style="width:100%; display:flex; justify-content:center;"></div>
+        <div class="stage-cta-row">
+          <button type="button" id="btnStartSlot" data-draw-trigger class="btn btn-accent btn-lg">🎰 拉下啟動 777！</button>
+        </div>
+      </div>
+
       <!-- Wheel View -->
-      <div id="stageWheel" class="stage-viewport">
+      <div id="stageWheel" class="stage-viewport" style="display:none">
         <div class="wheel-wrapper">
           <div id="wheelPointer" class="wheel-pointer" aria-hidden="true"></div>
           <canvas id="wheelCanvas" width="380" height="380" aria-label="幸運大轉盤"></canvas>
@@ -1014,13 +1301,13 @@ button, input, select {
     <!-- Right Column: Configuration & History -->
     <aside class="panel" aria-label="座號與圖卡管理">
       <div class="tabs-nav" role="tablist">
-        <button type="button" class="tab-btn is-active" data-tab-btn="seats">🔢 座號設定</button>
-        <button type="button" class="tab-btn" data-tab-btn="cards">🖼️ 圖卡資料夾</button>
+        <button type="button" class="tab-btn is-active" data-tab-btn="cards">🖼️ 圖卡資料夾</button>
+        <button type="button" class="tab-btn" data-tab-btn="seats">🔢 座號設定</button>
         <button type="button" class="tab-btn" data-tab-btn="history">📜 中籤紀錄</button>
       </div>
 
       <!-- Tab 1: Seats -->
-      <div class="tab-pane is-active" data-tab-pane="seats">
+      <div class="tab-pane" data-tab-pane="seats">
         <div class="section-card">
           <h3 class="section-title">快速範圍設定 (1-99 任意數)</h3>
           <div class="input-row">
@@ -1050,7 +1337,7 @@ button, input, select {
       </div>
 
       <!-- Tab 2: Cards -->
-      <div class="tab-pane" data-tab-pane="cards">
+      <div class="tab-pane is-active" data-tab-pane="cards">
         <div class="section-card">
           <div id="cardDropZone" class="drop-zone">
             <div style="font-weight:800;">📂 載入您資料夾內的全部圖卡</div>
@@ -1150,7 +1437,7 @@ button, input, select {
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-window.__BUNDLED_CARDS__ = [{"id":"bundled_01_大吉幸運星_svg","name":"01_大吉幸運星","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ef4444%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%22328%22%20height%3D%22448%22%20rx%3D%2220%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.55)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22185%22%20r%3D%2288%22%20fill%3D%22rgba(255%2C255%2C255%2C0.22)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22210%22%20font-size%3D%2296%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8C%9F%3C%2Ftext%3E%0A%20%20%3Crect%20x%3D%2238%22%20y%3D%22318%22%20width%3D%22284%22%20height%3D%22106%22%20rx%3D%2216%22%20fill%3D%22rgba(255%2C255%2C255%2C0.92)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22362%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22bold%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3E%E5%A4%A7%E5%90%89%E5%B9%B8%E9%81%8B%E6%98%9F%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22400%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2216%22%20font-weight%3D%22bold%22%20letter-spacing%3D%223%22%20fill%3D%22%2364748b%22%20text-anchor%3D%22middle%22%3ESUPER%20LUCKY%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_02_加分獎勵卡_svg","name":"02_加分獎勵卡","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2310b981%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23059669%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%22328%22%20height%3D%22448%22%20rx%3D%2220%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.55)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22185%22%20r%3D%2288%22%20fill%3D%22rgba(255%2C255%2C255%2C0.22)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22210%22%20font-size%3D%2296%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8F%86%3C%2Ftext%3E%0A%20%20%3Crect%20x%3D%2238%22%20y%3D%22318%22%20width%3D%22284%22%20height%3D%22106%22%20rx%3D%2216%22%20fill%3D%22rgba(255%2C255%2C255%2C0.92)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22362%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22bold%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3E%E5%8A%A0%E5%88%86%E7%8D%8E%E5%8B%B5%E5%8D%A1%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22400%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2216%22%20font-weight%3D%22bold%22%20letter-spacing%3D%223%22%20fill%3D%22%2364748b%22%20text-anchor%3D%22middle%22%3EBONUS%20%2B5%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_03_免作業通行證_svg","name":"03_免作業通行證","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%236366f1%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%22328%22%20height%3D%22448%22%20rx%3D%2220%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.55)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22185%22%20r%3D%2288%22%20fill%3D%22rgba(255%2C255%2C255%2C0.22)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22210%22%20font-size%3D%2296%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8E%AB%3C%2Ftext%3E%0A%20%20%3Crect%20x%3D%2238%22%20y%3D%22318%22%20width%3D%22284%22%20height%3D%22106%22%20rx%3D%2216%22%20fill%3D%22rgba(255%2C255%2C255%2C0.92)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22362%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22bold%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3E%E5%85%8D%E4%BD%9C%E6%A5%AD%E9%80%9A%E8%A1%8C%E8%AD%89%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22400%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2216%22%20font-weight%3D%22bold%22%20letter-spacing%3D%223%22%20fill%3D%22%2364748b%22%20text-anchor%3D%22middle%22%3EFREE%20PASS%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_04_優先選座卡_svg","name":"04_優先選座卡","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230ea5e9%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%232563eb%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%22328%22%20height%3D%22448%22%20rx%3D%2220%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.55)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22185%22%20r%3D%2288%22%20fill%3D%22rgba(255%2C255%2C255%2C0.22)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22210%22%20font-size%3D%2296%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%92%BA%3C%2Ftext%3E%0A%20%20%3Crect%20x%3D%2238%22%20y%3D%22318%22%20width%3D%22284%22%20height%3D%22106%22%20rx%3D%2216%22%20fill%3D%22rgba(255%2C255%2C255%2C0.92)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22362%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22bold%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3E%E5%84%AA%E5%85%88%E9%81%B8%E5%BA%A7%E5%8D%A1%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22400%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2216%22%20font-weight%3D%22bold%22%20letter-spacing%3D%223%22%20fill%3D%22%2364748b%22%20text-anchor%3D%22middle%22%3EVIP%20SEAT%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_05_神隊友助攻卡_svg","name":"05_神隊友助攻卡","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ec4899%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f43f5e%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%22328%22%20height%3D%22448%22%20rx%3D%2220%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.55)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22185%22%20r%3D%2288%22%20fill%3D%22rgba(255%2C255%2C255%2C0.22)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22210%22%20font-size%3D%2296%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%A4%9D%3C%2Ftext%3E%0A%20%20%3Crect%20x%3D%2238%22%20y%3D%22318%22%20width%3D%22284%22%20height%3D%22106%22%20rx%3D%2216%22%20fill%3D%22rgba(255%2C255%2C255%2C0.92)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22362%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22bold%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3E%E7%A5%9E%E9%9A%8A%E5%8F%8B%E5%8A%A9%E6%94%BB%E5%8D%A1%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22400%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2216%22%20font-weight%3D%22bold%22%20letter-spacing%3D%223%22%20fill%3D%22%2364748b%22%20text-anchor%3D%22middle%22%3ETEAM%20HELP%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_06_歡呼掌聲卡_svg","name":"06_歡呼掌聲卡","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f97316%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23eab308%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%22328%22%20height%3D%22448%22%20rx%3D%2220%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.55)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22185%22%20r%3D%2288%22%20fill%3D%22rgba(255%2C255%2C255%2C0.22)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22210%22%20font-size%3D%2296%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%91%8F%3C%2Ftext%3E%0A%20%20%3Crect%20x%3D%2238%22%20y%3D%22318%22%20width%3D%22284%22%20height%3D%22106%22%20rx%3D%2216%22%20fill%3D%22rgba(255%2C255%2C255%2C0.92)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22362%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22bold%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3E%E6%AD%A1%E5%91%BC%E6%8E%8C%E8%81%B2%E5%8D%A1%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22400%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2216%22%20font-weight%3D%22bold%22%20letter-spacing%3D%223%22%20fill%3D%22%2364748b%22%20text-anchor%3D%22middle%22%3EAPPLAUSE%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_07_再抽一次卡_svg","name":"07_再抽一次卡","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2314b8a6%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2306b6d4%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%22328%22%20height%3D%22448%22%20rx%3D%2220%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.55)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22185%22%20r%3D%2288%22%20fill%3D%22rgba(255%2C255%2C255%2C0.22)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22210%22%20font-size%3D%2296%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%94%84%3C%2Ftext%3E%0A%20%20%3Crect%20x%3D%2238%22%20y%3D%22318%22%20width%3D%22284%22%20height%3D%22106%22%20rx%3D%2216%22%20fill%3D%22rgba(255%2C255%2C255%2C0.92)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22362%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22bold%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3E%E5%86%8D%E6%8A%BD%E4%B8%80%E6%AC%A1%E5%8D%A1%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22400%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2216%22%20font-weight%3D%22bold%22%20letter-spacing%3D%223%22%20fill%3D%22%2364748b%22%20text-anchor%3D%22middle%22%3EDRAW%20AGAIN%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_08_神秘驚喜盒_svg","name":"08_神秘驚喜盒","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23a855f7%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ec4899%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%22328%22%20height%3D%22448%22%20rx%3D%2220%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.55)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22185%22%20r%3D%2288%22%20fill%3D%22rgba(255%2C255%2C255%2C0.22)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22210%22%20font-size%3D%2296%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3E%F0%9F%8E%81%3C%2Ftext%3E%0A%20%20%3Crect%20x%3D%2238%22%20y%3D%22318%22%20width%3D%22284%22%20height%3D%22106%22%20rx%3D%2216%22%20fill%3D%22rgba(255%2C255%2C255%2C0.92)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22362%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22bold%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3E%E7%A5%9E%E7%A7%98%E9%A9%9A%E5%96%9C%E7%9B%92%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22400%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2216%22%20font-weight%3D%22bold%22%20letter-spacing%3D%223%22%20fill%3D%22%2364748b%22%20text-anchor%3D%22middle%22%3EMYSTERY%20BOX%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null}];
+window.__BUNDLED_CARDS__ = [{"id":"bundled_01_Apple_蘋果_svg","name":"01_Apple_蘋果","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ff6b6b%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ee5253%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20112%20C168%2085%2C%20195%2075%2C%20205%2092%20C192%2098%2C%20185%20106%2C%20180%20112%20Z%22%20fill%3D%22%2322c55e%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20118%20Q182%2095%20190%2084%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20122%20C142%20106%2C%20102%20135%2C%20108%20188%20C114%20238%2C%20146%20266%2C%20168%20262%20C175%20260%2C%20185%20260%2C%20192%20262%20C214%20266%2C%20246%20238%2C%20252%20188%20C258%20135%2C%20218%20106%2C%20180%20122%20Z%22%20fill%3D%22%23dc2626%22%20stroke%3D%22%23991b1b%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22144%22%20cy%3D%22162%22%20rx%3D%2214%22%20ry%3D%2226%22%20transform%3D%22rotate(-18%20144%20162)%22%20fill%3D%22rgba(255%2C255%2C255%2C0.35)%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EAPPLE%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E8%98%8B%E6%9E%9C%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_02_Banana_香蕉_svg","name":"02_Banana_香蕉","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fbbf24%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M112%20222%20C138%20258%2C%20218%20248%2C%20254%20176%20C262%20158%2C%20260%20122%2C%20246%20108%20L236%20116%20C236%20158%2C%20192%20204%2C%20118%20206%20Z%22%20fill%3D%22%23fde047%22%20stroke%3D%22%23ca8a04%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M104%20206%20C134%20232%2C%20204%20220%2C%20238%20152%20C244%20138%2C%20242%20116%2C%20232%20106%20L222%20114%20C220%20148%2C%20178%20186%2C%20112%20192%20Z%22%20fill%3D%22%23fef08a%22%20stroke%3D%22%23ca8a04%22%20stroke-width%3D%223.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22234%22%20y%3D%22100%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20transform%3D%22rotate(20%20241%20107)%22%20fill%3D%22%2378350f%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EBANANA%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E9%A6%99%E8%95%89%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_03_Strawberry_草莓_svg","name":"03_Strawberry_草莓","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fb7185%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e11d48%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20116%20C140%20116%2C%20114%20146%2C%20124%20188%20C134%20230%2C%20162%20262%2C%20180%20264%20C198%20262%2C%20226%20230%2C%20236%20188%20C246%20146%2C%20220%20116%2C%20180%20116%20Z%22%20fill%3D%22%23ef4444%22%20stroke%3D%22%239f1239%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M138%20122%20L162%20104%20L180%20120%20L198%20104%20L222%20122%20L198%20134%20L180%20126%20L162%20134%20Z%22%20fill%3D%22%2316a34a%22%20stroke%3D%22%2314532d%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22152%22%20cy%3D%22158%22%20r%3D%223.5%22%20fill%3D%22%23fde047%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22152%22%20r%3D%223.5%22%20fill%3D%22%23fde047%22%2F%3E%3Ccircle%20cx%3D%22208%22%20cy%3D%22158%22%20r%3D%223.5%22%20fill%3D%22%23fde047%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22142%22%20cy%3D%22186%22%20r%3D%223.5%22%20fill%3D%22%23fde047%22%2F%3E%3Ccircle%20cx%3D%22168%22%20cy%3D%22182%22%20r%3D%223.5%22%20fill%3D%22%23fde047%22%2F%3E%3Ccircle%20cx%3D%22194%22%20cy%3D%22182%22%20r%3D%223.5%22%20fill%3D%22%23fde047%22%2F%3E%3Ccircle%20cx%3D%22218%22%20cy%3D%22186%22%20r%3D%223.5%22%20fill%3D%22%23fde047%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22160%22%20cy%3D%22214%22%20r%3D%223.5%22%20fill%3D%22%23fde047%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22222%22%20r%3D%223.5%22%20fill%3D%22%23fde047%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22214%22%20r%3D%223.5%22%20fill%3D%22%23fde047%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3ESTRAWBERRY%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E8%8D%89%E8%8E%93%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_04_Watermelon_西瓜_svg","name":"04_Watermelon_西瓜","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2334d399%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23059669%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M96%20156%20A86%2086%200%200%200%20264%20156%20Z%22%20fill%3D%22%2315803d%22%20stroke%3D%22%2314532d%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M108%20156%20A74%2074%200%200%200%20252%20156%20Z%22%20fill%3D%22%23dcfce7%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M116%20156%20A66%2066%200%200%200%20244%20156%20Z%22%20fill%3D%22%23ef4444%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22148%22%20cy%3D%22184%22%20rx%3D%224%22%20ry%3D%227%22%20transform%3D%22rotate(15%20148%20184)%22%20fill%3D%22%231e293b%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22180%22%20cy%3D%22196%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%231e293b%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22212%22%20cy%3D%22184%22%20rx%3D%224%22%20ry%3D%227%22%20transform%3D%22rotate(-15%20212%20184)%22%20fill%3D%22%231e293b%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22164%22%20cy%3D%22172%22%20rx%3D%223.5%22%20ry%3D%226%22%20fill%3D%22%231e293b%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22196%22%20cy%3D%22172%22%20rx%3D%223.5%22%20ry%3D%226%22%20fill%3D%22%231e293b%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EWATERMELON%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E8%A5%BF%E7%93%9C%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_05_Grape_葡萄_svg","name":"05_Grape_葡萄","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23a855f7%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%237e22ce%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20110%20Q186%2092%20204%2086%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20108%20C154%2096%2C%20146%20112%2C%20162%20124%20Z%22%20fill%3D%22%2322c55e%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22150%22%20cy%3D%22144%22%20r%3D%2222%22%20fill%3D%22%237c3aed%22%20stroke%3D%22%235b21b6%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22144%22%20r%3D%2222%22%20fill%3D%22%238b5cf6%22%20stroke%3D%22%235b21b6%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22210%22%20cy%3D%22144%22%20r%3D%2222%22%20fill%3D%22%237c3aed%22%20stroke%3D%22%235b21b6%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22164%22%20cy%3D%22178%22%20r%3D%2222%22%20fill%3D%22%238b5cf6%22%20stroke%3D%22%235b21b6%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22196%22%20cy%3D%22178%22%20r%3D%2222%22%20fill%3D%22%237c3aed%22%20stroke%3D%22%235b21b6%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22212%22%20r%3D%2222%22%20fill%3D%22%238b5cf6%22%20stroke%3D%22%235b21b6%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22144%22%20cy%3D%22136%22%20r%3D%226%22%20fill%3D%22rgba(255%2C255%2C255%2C0.4)%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22174%22%20cy%3D%22136%22%20r%3D%226%22%20fill%3D%22rgba(255%2C255%2C255%2C0.4)%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22174%22%20cy%3D%22204%22%20r%3D%226%22%20fill%3D%22rgba(255%2C255%2C255%2C0.4)%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EGRAPE%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E8%91%A1%E8%90%84%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_06_Orange_柳橙_svg","name":"06_Orange_柳橙","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fb923c%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ea580c%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20116%20C192%2092%2C%20224%2092%2C%20220%20114%20C206%20122%2C%20192%20120%2C%20180%20116%20Z%22%20fill%3D%22%2322c55e%22%20stroke%3D%22%2315803d%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%2268%22%20fill%3D%22%23f97316%22%20stroke%3D%22%23c2410c%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22150%22%20cy%3D%22154%22%20rx%3D%2216%22%20ry%3D%2224%22%20transform%3D%22rotate(-25%20150%20154)%22%20fill%3D%22rgba(255%2C255%2C255%2C0.3)%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22206%22%20cy%3D%22174%22%20r%3D%223%22%20fill%3D%22%23c2410c%22%2F%3E%3Ccircle%20cx%3D%22216%22%20cy%3D%22192%22%20r%3D%223%22%20fill%3D%22%23c2410c%22%2F%3E%3Ccircle%20cx%3D%22198%22%20cy%3D%22204%22%20r%3D%223%22%20fill%3D%22%23c2410c%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EORANGE%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E6%9F%B3%E6%A9%99%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_07_Pineapple_鳳梨_svg","name":"07_Pineapple_鳳梨","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23facc15%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ca8a04%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%2082%20L162%20128%20L142%2096%20L154%20134%20L198%20134%20L218%2096%20L198%20128%20Z%22%20fill%3D%22%2316a34a%22%20stroke%3D%22%2314532d%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22180%22%20cy%3D%22194%22%20rx%3D%2250%22%20ry%3D%2262%22%20fill%3D%22%23f59e0b%22%20stroke%3D%22%23b45309%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M142%20160%20L218%20228%20M142%20228%20L218%20160%20M155%20142%20L222%20204%20M138%20184%20L204%20246%20M205%20142%20L138%20204%20M222%20184%20L155%20246%22%20stroke%3D%22%23b45309%22%20stroke-width%3D%223%22%20opacity%3D%220.65%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EPINEAPPLE%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E9%B3%B3%E6%A2%A8%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_08_Mango_芒果_svg","name":"08_Mango_芒果","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fbbf24%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ea580c%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M188%20104%20C200%2084%2C%20224%2088%2C%20218%20106%20C206%20112%2C%20196%20110%2C%20188%20104%20Z%22%20fill%3D%22%2316a34a%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20112%20C226%20112%2C%20246%20154%2C%20228%20206%20C214%20246%2C%20170%20264%2C%20144%20244%20C118%20224%2C%20128%20160%2C%20148%20134%20C160%20118%2C%20170%20112%2C%20180%20112%20Z%22%20fill%3D%22url(%23mangoG)%22%20stroke%3D%22%23c2410c%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22mangoG%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ef4444%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23fde047%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22158%22%20cy%3D%22154%22%20rx%3D%2212%22%20ry%3D%2222%22%20transform%3D%22rotate(15%20158%20154)%22%20fill%3D%22rgba(255%2C255%2C255%2C0.35)%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EMANGO%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E8%8A%92%E6%9E%9C%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_09_Cherry_櫻桃_svg","name":"09_Cherry_櫻桃","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f43f5e%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23be123c%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M144%20186%20Q158%20124%20196%20102%20Q194%20146%20216%20190%22%20stroke%3D%22%2315803d%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M196%20102%20C214%2090%2C%20232%20104%2C%20216%20118%20C206%20116%2C%20200%20110%2C%20196%20102%20Z%22%20fill%3D%22%2322c55e%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22142%22%20cy%3D%22206%22%20r%3D%2234%22%20fill%3D%22%23dc2626%22%20stroke%3D%22%23881337%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22216%22%20cy%3D%22214%22%20r%3D%2234%22%20fill%3D%22%23e11d48%22%20stroke%3D%22%23881337%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22130%22%20cy%3D%22194%22%20r%3D%228%22%20fill%3D%22rgba(255%2C255%2C255%2C0.45)%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22204%22%20cy%3D%22202%22%20r%3D%228%22%20fill%3D%22rgba(255%2C255%2C255%2C0.45)%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3ECHERRY%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E6%AB%BB%E6%A1%83%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_10_Peach_水蜜桃_svg","name":"10_Peach_水蜜桃","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fda4af%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f43f5e%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20114%20C194%2090%2C%20224%2096%2C%20214%20116%20C200%20120%2C%20190%20118%2C%20180%20114%20Z%22%20fill%3D%22%2322c55e%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20122%20C142%20106%2C%20108%20142%2C%20118%20192%20C128%20238%2C%20174%20256%2C%20180%20258%20C186%20256%2C%20232%20238%2C%20242%20192%20C252%20142%2C%20218%20106%2C%20180%20122%20Z%22%20fill%3D%22%23fb7185%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20124%20C172%20154%2C%20176%20200%2C%20180%20248%22%20stroke%3D%22%23e11d48%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22144%22%20cy%3D%22160%22%20rx%3D%2214%22%20ry%3D%2222%22%20transform%3D%22rotate(-15%20144%20160)%22%20fill%3D%22rgba(255%2C255%2C255%2C0.35)%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EPEACH%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E6%B0%B4%E8%9C%9C%E6%A1%83%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_11_Lemon_檸檬_svg","name":"11_Lemon_檸檬","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fde047%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23eab308%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M196%20118%20C210%2096%2C%20236%20102%2C%20226%20122%20Z%22%20fill%3D%22%2322c55e%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M104%20184%20C104%20142%2C%20146%20126%2C%20180%20126%20C214%20126%2C%20256%20142%2C%20256%20184%20C256%20226%2C%20214%20242%2C%20180%20242%20C146%20242%2C%20104%20226%2C%20104%20184%20Z%22%20fill%3D%22%23facc15%22%20stroke%3D%22%23a16207%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22102%22%20cy%3D%22184%22%20r%3D%2210%22%20fill%3D%22%23facc15%22%20stroke%3D%22%23a16207%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22258%22%20cy%3D%22184%22%20r%3D%2210%22%20fill%3D%22%23facc15%22%20stroke%3D%22%23a16207%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22152%22%20cy%3D%22158%22%20rx%3D%2222%22%20ry%3D%2210%22%20transform%3D%22rotate(-12%20152%20158)%22%20fill%3D%22rgba(255%2C255%2C255%2C0.45)%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3ELEMON%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E6%AA%B8%E6%AA%AC%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_12_Kiwi_奇異果_svg","name":"12_Kiwi_奇異果","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2384cc16%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%234d7c0f%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%2268%22%20fill%3D%22%2378350f%22%20stroke%3D%22%23451a03%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%2258%22%20fill%3D%22%2384cc16%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22180%22%20cy%3D%22184%22%20rx%3D%2222%22%20ry%3D%2228%22%20fill%3D%22%23ecfccb%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22156%22%20cy%3D%22156%22%20r%3D%223%22%20fill%3D%22%231e293b%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22146%22%20r%3D%223%22%20fill%3D%22%231e293b%22%2F%3E%3Ccircle%20cx%3D%22204%22%20cy%3D%22156%22%20r%3D%223%22%20fill%3D%22%231e293b%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22146%22%20cy%3D%22184%22%20r%3D%223%22%20fill%3D%22%231e293b%22%2F%3E%3Ccircle%20cx%3D%22214%22%20cy%3D%22184%22%20r%3D%223%22%20fill%3D%22%231e293b%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22156%22%20cy%3D%22212%22%20r%3D%223%22%20fill%3D%22%231e293b%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22222%22%20r%3D%223%22%20fill%3D%22%231e293b%22%2F%3E%3Ccircle%20cx%3D%22204%22%20cy%3D%22212%22%20r%3D%223%22%20fill%3D%22%231e293b%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EKIWI%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E5%A5%87%E7%95%B0%E6%9E%9C%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_13_Blueberry_藍莓_svg","name":"13_Blueberry_藍莓","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2360a5fa%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%232563eb%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20120%20C162%2096%2C%20138%20104%2C%20152%20126%20Z%22%20fill%3D%22%2322c55e%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22144%22%20cy%3D%22198%22%20r%3D%2236%22%20fill%3D%22%232563eb%22%20stroke%3D%22%231e3a8a%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22216%22%20cy%3D%22198%22%20r%3D%2236%22%20fill%3D%22%231d4ed8%22%20stroke%3D%22%231e3a8a%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22156%22%20r%3D%2238%22%20fill%3D%22%233b82f6%22%20stroke%3D%22%231e3a8a%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Cpolygon%20points%3D%22180%2C122%20170%2C132%20190%2C132%22%20fill%3D%22%231e3a8a%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22164%22%20cy%3D%22146%22%20r%3D%229%22%20fill%3D%22rgba(255%2C255%2C255%2C0.38)%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22132%22%20cy%3D%22188%22%20r%3D%227%22%20fill%3D%22rgba(255%2C255%2C255%2C0.35)%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EBLUEBERRY%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E8%97%8D%E8%8E%93%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_14_Pear_水梨_svg","name":"14_Pear_水梨","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23bef264%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2365a30d%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20104%20Q184%2088%20192%2080%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M182%2098%20C202%2088%2C%20214%20102%2C%20200%20112%20Z%22%20fill%3D%22%2322c55e%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20106%20C158%20106%2C%20150%20138%2C%20144%20158%20C134%20182%2C%20118%20202%2C%20128%20232%20C138%20256%2C%20222%20256%2C%20232%20232%20C242%20202%2C%20226%20182%2C%20216%20158%20C210%20138%2C%20202%20106%2C%20180%20106%20Z%22%20fill%3D%22%23d9f99d%22%20stroke%3D%22%2365a30d%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22152%22%20cy%3D%22198%22%20rx%3D%2210%22%20ry%3D%2220%22%20transform%3D%22rotate(-12%20152%20198)%22%20fill%3D%22rgba(255%2C255%2C255%2C0.45)%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EPEAR%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E6%B0%B4%E6%A2%A8%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_15_Coconut_椰子_svg","name":"15_Coconut_椰子","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23a8a29e%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2357534e%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%2268%22%20fill%3D%22%2378350f%22%20stroke%3D%22%23451a03%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%2256%22%20fill%3D%22%23ffffff%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%2238%22%20fill%3D%22%23f1f5f9%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M150%20162%20Q180%20144%20210%20162%22%20stroke%3D%22%23cbd5e1%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3ECOCONUT%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E6%A4%B0%E5%AD%90%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_16_Avocado_酪梨_svg","name":"16_Avocado_酪梨","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%234ade80%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2315803d%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20106%20C154%20106%2C%20140%20138%2C%20134%20164%20C124%20196%2C%20128%20252%2C%20180%20252%20C232%20252%2C%20236%20196%2C%20226%20164%20C220%20138%2C%20206%20106%2C%20180%20106%20Z%22%20fill%3D%22%23166534%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20116%20C160%20116%2C%20148%20144%2C%20144%20166%20C136%20192%2C%20138%20242%2C%20180%20242%20C222%20242%2C%20224%20192%2C%20216%20166%20C212%20144%2C%20200%20116%2C%20180%20116%20Z%22%20fill%3D%22%23bef264%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22200%22%20r%3D%2228%22%20fill%3D%22%2378350f%22%20stroke%3D%22%23451a03%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22170%22%20cy%3D%22190%22%20r%3D%227%22%20fill%3D%22rgba(255%2C255%2C255%2C0.28)%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EAVOCADO%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E9%85%AA%E6%A2%A8%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_17_DragonFruit_火龍果_svg","name":"17_DragonFruit_火龍果","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f472b6%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23db2777%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%2096%20L166%20122%20L138%20118%20L148%20144%20L122%20178%20L138%20228%20L180%20256%20L222%20228%20L238%20178%20L212%20144%20L222%20118%20L194%20122%20Z%22%20fill%3D%22%23db2777%22%20stroke%3D%22%239d174d%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22180%22%20cy%3D%22186%22%20rx%3D%2244%22%20ry%3D%2252%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22164%22%20cy%3D%22166%22%20r%3D%223%22%20fill%3D%22%230f172a%22%2F%3E%3Ccircle%20cx%3D%22186%22%20cy%3D%22162%22%20r%3D%223%22%20fill%3D%22%230f172a%22%2F%3E%3Ccircle%20cx%3D%22196%22%20cy%3D%22184%22%20r%3D%223%22%20fill%3D%22%230f172a%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22162%22%20cy%3D%22192%22%20r%3D%223%22%20fill%3D%22%230f172a%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22204%22%20r%3D%223%22%20fill%3D%22%230f172a%22%2F%3E%3Ccircle%20cx%3D%22174%22%20cy%3D%22180%22%20r%3D%223%22%20fill%3D%22%230f172a%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M168%20118%20L180%2094%20L192%20118%20Z%22%20fill%3D%22%2322c55e%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2228%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EDRAGON%20FRUIT%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E7%81%AB%E9%BE%8D%E6%9E%9C%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_18_Papaya_木瓜_svg","name":"18_Papaya_木瓜","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fdba74%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ea580c%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20108%20C140%20108%2C%20120%20150%2C%20126%20196%20C132%20240%2C%20156%20258%2C%20180%20258%20C204%20258%2C%20228%20240%2C%20234%20196%20C240%20150%2C%20220%20108%2C%20180%20108%20Z%22%20fill%3D%22%23f59e0b%22%20stroke%3D%22%23c2410c%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22180%22%20cy%3D%22186%22%20rx%3D%2234%22%20ry%3D%2252%22%20fill%3D%22%23fb923c%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22180%22%20cy%3D%22188%22%20rx%3D%2218%22%20ry%3D%2230%22%20fill%3D%22%23fed7aa%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22174%22%20cy%3D%22176%22%20r%3D%224.5%22%20fill%3D%22%231e293b%22%2F%3E%3Ccircle%20cx%3D%22186%22%20cy%3D%22178%22%20r%3D%224.5%22%20fill%3D%22%231e293b%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22176%22%20cy%3D%22192%22%20r%3D%224.5%22%20fill%3D%22%231e293b%22%2F%3E%3Ccircle%20cx%3D%22186%22%20cy%3D%22196%22%20r%3D%224.5%22%20fill%3D%22%231e293b%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22206%22%20r%3D%224.5%22%20fill%3D%22%231e293b%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EPAPAYA%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E6%9C%A8%E7%93%9C%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_19_Guava_芭樂_svg","name":"19_Guava_芭樂","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2386efac%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2316a34a%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20112%20Q184%2096%20192%2088%22%20stroke%3D%22%2378350f%22%20stroke-width%3D%225%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%2264%22%20fill%3D%22%234ade80%22%20stroke%3D%22%2315803d%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%2252%22%20fill%3D%22%23ecfccb%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%2234%22%20fill%3D%22%23fb7185%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22168%22%20cy%3D%22176%22%20r%3D%223%22%20fill%3D%22%23fef08a%22%2F%3E%3Ccircle%20cx%3D%22192%22%20cy%3D%22176%22%20r%3D%223%22%20fill%3D%22%23fef08a%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22194%22%20r%3D%223%22%20fill%3D%22%23fef08a%22%2F%3E%3Ccircle%20cx%3D%22172%22%20cy%3D%22190%22%20r%3D%223%22%20fill%3D%22%23fef08a%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EGUAVA%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E8%8A%AD%E6%A8%82%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null},{"id":"bundled_20_Melon_哈密瓜_svg","name":"20_Melon_哈密瓜","dataUrl":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20480%22%20width%3D%22360%22%20height%3D%22480%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23a3e635%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2316a34a%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22360%22%20height%3D%22480%22%20rx%3D%2228%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22332%22%20height%3D%22452%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.65)%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%22106%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%2F%3E%0A%20%20%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22184%22%20r%3D%2266%22%20fill%3D%22%23d9f99d%22%20stroke%3D%22%2365a30d%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M132%20142%20Q180%20184%20132%20226%20M160%20120%20Q180%20184%20160%20248%20M200%20120%20Q180%20184%20200%20248%20M228%20142%20Q180%20184%20228%20226%22%20stroke%3D%22%2384cc16%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M114%20184%20L246%20184%20M124%20152%20L236%20152%20M124%20216%20L236%20216%22%20stroke%3D%22%2384cc16%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20opacity%3D%220.5%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M180%20118%20Q186%2096%20206%2094%22%20stroke%3D%22%2365a30d%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%22316%22%20width%3D%22304%22%20height%3D%22122%22%20rx%3D%2218%22%20fill%3D%22rgba(255%2C255%2C255%2C0.95)%22%2F%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22365%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20letter-spacing%3D%221%22%20fill%3D%22%230f172a%22%20text-anchor%3D%22middle%22%3EMELON%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22180%22%20y%3D%22416%22%20font-family%3D%22Microsoft%20JhengHei%2C%20PingFang%20TC%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22bold%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E%E5%93%88%E5%AF%86%E7%93%9C%3C%2Ftext%3E%0A%3C%2Fsvg%3E","source":"bundled","enabled":true,"deletedAt":null}];
 /* --- security.js --- */
 (function (root, factory) {
   const api = factory();
@@ -1407,17 +1694,17 @@ window.__BUNDLED_CARDS__ = [{"id":"bundled_01_大吉幸運星_svg","name":"01_�
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (Security, Random) {
   'use strict';
 
-  const STORAGE_KEY = 'lucky_picker_state_v1';
+  const STORAGE_KEY = 'lucky_picker_state_v2';
   const MAX_HISTORY = 300;
   const MAX_UNDO = 30;
 
   function createDefaultState(bundledCards) {
     const initialCards = Array.isArray(bundledCards) ? bundledCards.map(normalizeCard).filter(Boolean) : [];
     return {
-      version: 1,
+      version: 2,
       settings: {
-        targetMode: 'seats',   // 'seats' | 'cards' | 'combo'
-        drawStyle: 'wheel',    // 'wheel' | 'card' | 'digital'
+        targetMode: 'cards',   // 'seats' | 'cards' | 'combo'
+        drawStyle: 'slot',     // 'slot' | 'wheel' | 'card' | 'digital'
         allowRepeat: false,
         drawCount: 1,
         soundEnabled: true,
@@ -2091,7 +2378,297 @@ window.__BUNDLED_CARDS__ = [{"id":"bundled_01_大吉幸運星_svg","name":"01_�
     });
   }
 
-  return { tick, flip, slotBlip, fanfare };
+  function leverPull(enabled) {
+    if (!enabled) return;
+    playTone(220, 0.07, 'sawtooth', 0.06, 0);
+    playTone(310, 0.09, 'triangle', 0.07, 0.06);
+  }
+
+  function reelLock(enabled, reelIdx) {
+    if (!enabled) return;
+    const freqs = [587.33, 783.99, 1046.5];
+    playTone(freqs[reelIdx % freqs.length], 0.16, 'triangle', 0.085, 0);
+  }
+
+  return { tick, flip, slotBlip, fanfare, leverPull, reelLock };
+});
+
+
+/* --- slot.js --- */
+(function (root, factory) {
+  const Security = typeof module === 'object' && module.exports ? require('./security.js') : root.LuckySecurity;
+  const api = factory(Security);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.LuckySlotUI = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Security) {
+  'use strict';
+
+  function createSlotController(container, options) {
+    const opts = options || {};
+    let isSpinning = false;
+    let rafIds = [];
+    let leverBtn = null;
+    let statusBanner = null;
+    let machineEl = null;
+    let reelTrackEls = [];
+
+    function makeCell(item) {
+      const cell = document.createElement('div');
+      cell.className = 'slot-cell';
+
+      if (item && item.dataUrl && Security.isSafeImageDataUrl(item.dataUrl)) {
+        const img = document.createElement('img');
+        img.className = 'slot-cell-img';
+        img.src = item.dataUrl;
+        img.alt = Security.sanitizeLabel(item.label || '水果圖卡', 40);
+        cell.appendChild(img);
+      } else {
+        const numBadge = document.createElement('div');
+        numBadge.className = 'slot-cell-num';
+        numBadge.textContent = item ? (item.shortLabel || item.label || '777') : '777';
+        cell.appendChild(numBadge);
+      }
+
+      const lbl = document.createElement('div');
+      lbl.className = 'slot-cell-label';
+      lbl.textContent = item ? (item.label || '') : '';
+      cell.appendChild(lbl);
+      return cell;
+    }
+
+    function buildMachine(previewPool) {
+      container.textContent = '';
+      reelTrackEls = [];
+
+      const stage = document.createElement('div');
+      stage.className = 'slot-machine-wrap';
+
+      const cabinet = document.createElement('div');
+      cabinet.className = 'slot-cabinet';
+      machineEl = cabinet;
+
+      // Top Marquee with 777 badge and arcade bulbs
+      const marquee = document.createElement('div');
+      marquee.className = 'slot-marquee';
+      const title = document.createElement('div');
+      title.className = 'slot-marquee-title';
+      title.textContent = '★ 777 LUCKY 水果拉吧 ★';
+      marquee.appendChild(title);
+
+      const bulbs = document.createElement('div');
+      bulbs.className = 'slot-bulbs';
+      for (let i = 0; i < 9; i++) {
+        const b = document.createElement('span');
+        b.className = 'slot-bulb';
+        bulbs.appendChild(b);
+      }
+      marquee.appendChild(bulbs);
+      cabinet.appendChild(marquee);
+
+      // 3-Reel Window Frame
+      const windowFrame = document.createElement('div');
+      windowFrame.className = 'slot-window-frame';
+
+      const paylineL = document.createElement('div');
+      paylineL.className = 'slot-payline-arrow left';
+      paylineL.textContent = '▶';
+      const paylineR = document.createElement('div');
+      paylineR.className = 'slot-payline-arrow right';
+      paylineR.textContent = '◀';
+      const paylineBar = document.createElement('div');
+      paylineBar.className = 'slot-payline-bar';
+
+      windowFrame.appendChild(paylineL);
+      windowFrame.appendChild(paylineR);
+      windowFrame.appendChild(paylineBar);
+
+      const reelsRow = document.createElement('div');
+      reelsRow.className = 'slot-reels-row';
+
+      const samples = Array.isArray(previewPool) && previewPool.length > 0
+        ? previewPool
+        : [{ label: '777', shortLabel: '777' }];
+
+      for (let r = 0; r < 3; r++) {
+        const reelWin = document.createElement('div');
+        reelWin.className = 'slot-reel-window';
+
+        const track = document.createElement('div');
+        track.className = 'slot-reel-track';
+
+        // Populate initial 3 visible cells (top, center, bottom)
+        for (let row = 0; row < 3; row++) {
+          const item = samples[(r * 3 + row) % samples.length];
+          track.appendChild(makeCell(item));
+        }
+        // Center row is index 1 (offset = -cellHeight)
+        track.style.transform = 'translateY(calc(-1 * var(--slot-cell-h, 118px)))';
+        reelTrackEls.push(track);
+        reelWin.appendChild(track);
+        reelsRow.appendChild(reelWin);
+      }
+
+      windowFrame.appendChild(reelsRow);
+      cabinet.appendChild(windowFrame);
+
+      // Status LED Bar
+      statusBanner = document.createElement('div');
+      statusBanner.className = 'slot-status-bar';
+      statusBanner.textContent = previewPool && previewPool.length > 0
+        ? '拉下右側紅色拉桿或點下方按鈕，挑戰 777 三連線！'
+        : '請先設定座號或匯入圖卡！';
+      cabinet.appendChild(statusBanner);
+
+      // Pull Lever (Right Side)
+      const leverMount = document.createElement('div');
+      leverMount.className = 'slot-lever-mount';
+
+      leverBtn = document.createElement('button');
+      leverBtn.type = 'button';
+      leverBtn.className = 'slot-lever-btn';
+      leverBtn.setAttribute('aria-label', '拉下 777 水果盤拉桿開始抽籤');
+      leverBtn.title = '點擊拉下紅球拉桿啟動！';
+
+      const arm = document.createElement('div');
+      arm.className = 'slot-lever-arm';
+      const knob = document.createElement('div');
+      knob.className = 'slot-lever-knob';
+      arm.appendChild(knob);
+
+      const leverText = document.createElement('div');
+      leverText.className = 'slot-lever-caption';
+      leverText.textContent = '拉桿';
+
+      leverBtn.appendChild(arm);
+      leverBtn.appendChild(leverText);
+      leverBtn.addEventListener('click', () => {
+        if (!isSpinning && typeof opts.onPull === 'function') {
+          opts.onPull();
+        }
+      });
+
+      leverMount.appendChild(leverBtn);
+
+      stage.appendChild(cabinet);
+      stage.appendChild(leverMount);
+      container.appendChild(stage);
+    }
+
+    function renderIdle(previewPool) {
+      if (isSpinning) return;
+      buildMachine(previewPool);
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function spin(pool, targetItems, callbacks) {
+      if (isSpinning) return;
+      const cb = callbacks || {};
+      const itemsPool = Array.isArray(pool) && pool.length > 0 ? pool : targetItems;
+      if (!itemsPool || itemsPool.length === 0) return;
+
+      isSpinning = true;
+      buildMachine(itemsPool);
+
+      if (leverBtn) {
+        leverBtn.disabled = true;
+        leverBtn.classList.add('is-pulled');
+        setTimeout(() => {
+          if (leverBtn) leverBtn.classList.remove('is-pulled');
+        }, 420);
+      }
+      if (machineEl) machineEl.classList.add('is-spinning');
+      if (statusBanner) statusBanner.textContent = '🎰 滾輪高速旋轉中… 祝您好手氣！';
+
+      // Build long reel strips so each reel scrolls smoothly and lands with target centered
+      const cellH = (reelTrackEls[0] && reelTrackEls[0].firstElementChild)
+        ? (reelTrackEls[0].firstElementChild.getBoundingClientRect().height || 118)
+        : 118;
+
+      const durations = [1350, 2000, 2680];
+      const stripCounts = [16, 22, 28];
+      let finishedCount = 0;
+
+      for (let r = 0; r < 3; r++) {
+        const track = reelTrackEls[r];
+        const target = targetItems[r] || targetItems[0];
+        const aboveItem = itemsPool[(r + 1) % itemsPool.length];
+        const belowItem = itemsPool[(r + 2) % itemsPool.length];
+        const totalCells = stripCounts[r];
+
+        track.textContent = '';
+        // Index 0..totalCells-4 are random filler cells; totalCells-3 = above, totalCells-2 = TARGET (centered!), totalCells-1 = below
+        for (let i = 0; i < totalCells - 3; i++) {
+          const sample = itemsPool[Math.floor(Math.random() * itemsPool.length)];
+          track.appendChild(makeCell(sample));
+        }
+        track.appendChild(makeCell(aboveItem));
+        track.appendChild(makeCell(target));
+        track.appendChild(makeCell(belowItem));
+
+        const targetOffsetY = -((totalCells - 3) * cellH);
+        const startTime = performance.now();
+        const dur = durations[r];
+        let lastStep = -1;
+
+        function animateReel(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / dur);
+          const eased = easeOutCubic(progress);
+          const y = targetOffsetY * eased;
+          track.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
+
+          const step = Math.floor(Math.abs(y) / cellH);
+          if (step !== lastStep) {
+            lastStep = step;
+            if (r === 2 && typeof cb.onTick === 'function') cb.onTick(step);
+          }
+
+          if (progress < 1) {
+            rafIds[r] = requestAnimationFrame(animateReel);
+          } else {
+            track.style.transform = 'translateY(' + targetOffsetY + 'px)';
+            if (typeof cb.onReelLock === 'function') cb.onReelLock(r);
+            finishedCount++;
+            if (finishedCount === 3) {
+              isSpinning = false;
+              if (machineEl) {
+                machineEl.classList.remove('is-spinning');
+                machineEl.classList.add('is-jackpot');
+              }
+              if (leverBtn) leverBtn.disabled = false;
+              if (statusBanner) {
+                const allSame = targetItems.length >= 3 &&
+                  targetItems[0] && targetItems[1] && targetItems[2] &&
+                  targetItems[0].id === targetItems[1].id && targetItems[1].id === targetItems[2].id;
+                statusBanner.textContent = allSame
+                  ? ('🎉 777 三連線大獎！【' + targetItems[0].label + '】')
+                  : '✨ 抽籤結果已鎖定！';
+              }
+              if (typeof cb.onDone === 'function') cb.onDone();
+            }
+          }
+        }
+        rafIds[r] = requestAnimationFrame(animateReel);
+      }
+    }
+
+    function cancel() {
+      for (const id of rafIds) {
+        if (id) cancelAnimationFrame(id);
+      }
+      rafIds = [];
+      isSpinning = false;
+    }
+
+    return { renderIdle, spin, cancel, isSpinning: () => isSpinning };
+  }
+
+  return { createSlotController };
 });
 
 
@@ -2581,6 +3158,7 @@ window.__BUNDLED_CARDS__ = [{"id":"bundled_01_大吉幸運星_svg","name":"01_�
   const StoreLib = window.LuckyStore;
   const Idb = window.LuckyIdb;
   const Sound = window.LuckySound;
+  const SlotUI = window.LuckySlotUI;
   const WheelLib = window.LuckyWheel;
   const CardsUI = window.LuckyCardsUI;
   const DigitalUI = window.LuckyDigitalUI;
@@ -2594,6 +3172,7 @@ window.__BUNDLED_CARDS__ = [{"id":"bundled_01_大吉幸運星_svg","name":"01_�
   // DOM helpers
   const $ = id => document.getElementById(id);
 
+  let slotCtrl = null;
   let wheelCtrl = null;
   let digitalCtrl = null;
   let cardDeckCtrl = null;
@@ -2755,17 +3334,21 @@ window.__BUNDLED_CARDS__ = [{"id":"bundled_01_大吉幸運星_svg","name":"01_�
   function renderStage() {
     const s = store.getState();
     const style = s.settings.drawStyle;
+    const slotStage = $('stageSlot');
     const wheelStage = $('stageWheel');
     const cardStage = $('stageCard');
     const digitalStage = $('stageDigital');
 
+    if (slotStage) slotStage.style.display = style === 'slot' ? 'flex' : 'none';
     wheelStage.style.display = style === 'wheel' ? 'flex' : 'none';
     cardStage.style.display = style === 'card' ? 'flex' : 'none';
     digitalStage.style.display = style === 'digital' ? 'flex' : 'none';
 
     const pool = buildStagePoolItems();
 
-    if (style === 'wheel' && wheelCtrl) {
+    if (style === 'slot' && slotCtrl) {
+      slotCtrl.renderIdle(pool);
+    } else if (style === 'wheel' && wheelCtrl) {
       wheelCtrl.setItems(pool);
       wheelCtrl.resize();
     } else if (style === 'card') {
@@ -2895,7 +3478,7 @@ window.__BUNDLED_CARDS__ = [{"id":"bundled_01_大吉幸運星_svg","name":"01_�
       return;
     }
 
-    const styleNames = { wheel: '🎡 轉盤', card: '🃏 抽牌', digital: '⚡ 數位' };
+    const styleNames = { slot: '🎰 777拉吧', wheel: '🎡 轉盤', card: '🃏 抽牌', digital: '⚡ 數位' };
     for (const h of s.history.active) {
       const row = document.createElement('div');
       row.className = 'history-item';
@@ -3112,7 +3695,42 @@ window.__BUNDLED_CARDS__ = [{"id":"bundled_01_大吉幸運星_svg","name":"01_�
       dataUrl: firstCard ? firstCard.dataUrl : null
     };
 
-    if (style === 'wheel' && wheelCtrl) {
+    if (style === 'slot' && slotCtrl) {
+      const prePool = buildStagePoolItemsForDraw(drawRes, mode, availSeats, availCards);
+      const slotPool = prePool.items.map(it => Object.assign({}, it, {
+        shortLabel: it.seat !== undefined ? String(it.seat) : undefined
+      }));
+      let targets = [];
+      if (mode === 'seats') {
+        targets = [0, 1, 2].map(i => {
+          const seatVal = drawRes.pickedSeats[i] !== undefined ? drawRes.pickedSeats[i] : firstSeat;
+          return { id: 'seat_' + seatVal, label: seatVal + ' 號', shortLabel: String(seatVal) };
+        });
+      } else if (mode === 'cards') {
+        targets = [0, 1, 2].map(i => {
+          const c = drawRes.pickedCards[i] || firstCard;
+          return { id: c.id, label: c.name, dataUrl: c.dataUrl };
+        });
+      } else {
+        const card1 = drawRes.pickedCards[1] || firstCard;
+        targets = [
+          { id: 'seat_' + firstSeat, label: firstSeat + ' 號', shortLabel: String(firstSeat) },
+          { id: firstCard.id, label: firstCard.name, dataUrl: firstCard.dataUrl },
+          { id: card1.id, label: card1.name, dataUrl: card1.dataUrl }
+        ];
+      }
+      setBusy(true);
+      Sound.leverPull(soundOn);
+      slotCtrl.spin(slotPool, targets, {
+        onTick: step => Sound.slotBlip(soundOn, step),
+        onReelLock: r => Sound.reelLock(soundOn, r),
+        onDone: () => {
+          setBusy(false);
+          renderAll();
+          showWinnerModal(drawRes);
+        }
+      });
+    } else if (style === 'wheel' && wheelCtrl) {
       // Find index in current wheel pool before renderAll removes it
       // Use wheel items matched by seat/card id, or inject if needed
       const prePool = buildStagePoolItemsForDraw(drawRes, mode, availSeats, availCards);
@@ -3511,6 +4129,9 @@ window.__BUNDLED_CARDS__ = [{"id":"bundled_01_大吉幸運星_svg","name":"01_�
   }
 
   async function init() {
+    slotCtrl = SlotUI.createSlotController($('slotStageBox'), {
+      onPull: () => triggerDraw()
+    });
     wheelCtrl = WheelLib.createWheelController($('wheelCanvas'), { showImages: true });
     digitalCtrl = DigitalUI.createDigitalController($('digitalStageBox'));
 

@@ -226,10 +226,11 @@ async function main() {
             ]
           }),
           makeCallout('📌 系統核心特色一覽', [
+            '• 預設 777 水果盤拉吧起啟頁面：開啟即顯示復古三軸水果拉霸機台與右側實體感拉桿，拉下即可體驗三連線開獎！',
+            '• 內建 20 組雙語水果圖卡：包含蘋果 (APPLE)、香蕉 (BANANA)、草莓 (STRAWBERRY) 等 20 種水果插畫與中英雙語字卡。',
             '• 單檔離線執行：整套系統封裝於單一 index.html，無須網路或伺服器，雙擊即可在電腦、iPad、iPhone、Android 使用。',
             '• 彈性座號 1–99：支援快速範圍（1-30 / 1-35 / 1-99）、逗號跳號（如 1-15, 18, 20-25）、常用班級存檔與單號請假停用。',
-            '• 資料夾圖卡整合：可將圖卡打包進 index.html，也能在網頁中一鍵載入資料夾內全部圖卡並於本機 IndexedDB 離線保存。',
-            '• 三大抽牌樣式：🎡 幸運大轉盤、🃏 3D 神秘翻牌、⚡ 數位滾輪選號機，並支援「座號＋圖卡」雙重配對同時抽！',
+            '• 四大抽牌樣式：🎰 777水果拉吧（預設）、🎡 幸運大轉盤、🃏 3D 神秘翻牌、⚡ 數位滾輪選號機，並支援「座號＋圖卡」雙重配對！',
             '• 資安與防呆復原：XSS 過濾、軟刪除回收桶（隨時還原）、30 步 ↩️ 復原、CSV / JSON 匯出、選用 GAS 雲端白名單同步。'
           ]),
 
@@ -250,9 +251,11 @@ async function main() {
           ),
           pText('提示：若您將個人圖卡打包進 index.html（詳見第四章），只要傳送這「單一個 index.html 檔案」給平板或手機，即可 100% 離線使用所有圖卡，完全不需要額外資料夾！'),
 
-          // Section 3: Main Screen & Seat Settings
-          pHeading('三、主畫面介紹與座號設定 (1–99 任意數)', HeadingLevel.HEADING_1),
-          ...pImageBlock('screen_desktop_wheel.png', 550, '圖 2：電腦版主介面（左側為抽籤主舞台，右側為座號／圖卡／紀錄管理面板）'),
+          // Section 3: Main Screen & 777 Fruit Slot Default
+          pHeading('三、預設起啟畫面：777 水果盤拉吧與 20 組雙語水果圖卡', HeadingLevel.HEADING_1),
+          pText('開啟 index.html 後預設即進入「🎰 777 水果拉吧」＋「🖼️ 資料夾圖卡 (20 組雙語水果卡)」模式。您可直接點擊機台右側紅色「拉桿」或下方「🎰 拉下啟動 777！」按鈕，三組滾輪將逐一停定並產生三連線音效與開獎視窗！'),
+          ...pImageBlock('screen_desktop_slot.png', 550, '圖 2：預設起啟頁面 — 777 水果盤拉吧與 20 組中英雙語水果圖卡（右側可直接管理或新增圖卡）'),
+          ...pImageBlock('screen_desktop_wheel.png', 540, '圖 3：切換至座號設定 (1-99) 與幸運轉盤介面'),
           pHeading('3.1 設定 1–99 座號池的 4 種方法', HeadingLevel.HEADING_2),
           pBullet('快速範圍設定：', '在「座號設定」分頁輸入「起」與「迄」（1–99 任意整數），按下「套用範圍」即可生成名單。'),
           pBullet('一鍵常用預設：', '點擊「標準班級 1-30 號」、「大型班級 1-35 號」或「全區號段 1-99 號」快速切換。'),
@@ -260,32 +263,32 @@ async function main() {
           pBullet('單號暫時停用（軟刪除）：', '若有學生請假或缺席，直接點擊下方座號方塊，該座號會移入「🗑️ 回收桶」，日後隨時可一鍵還原。'),
 
           // Section 4: Folder Cards
-          pHeading('四、圖卡資料夾載入教學 (含 iPad / iPhone 專法)', HeadingLevel.HEADING_1),
-          pText('系統內建 8 張高畫質幸運卡（大吉幸運星、加分獎勵卡、免作業通行證等），您亦可透過以下三種路徑載入自己準備的全部圖卡：'),
-          ...pImageBlock('folder_cards_flow.png', 560, '圖 3：資料夾圖卡匯入三路徑操作圖解（支援 PNG / JPG / WebP / GIF / SVG）'),
+          pHeading('四、20 組水果圖卡與自訂資料夾匯入教學 (含 iPad / iPhone 專法)', HeadingLevel.HEADING_1),
+          pText('專案指定資料夾 cards/ 內建 20 組雙語水果圖卡（包含 01_Apple_蘋果 ～ 20_Melon_哈密瓜，每張皆含水果插畫、英文單字與中文水果名），您亦可透過以下三種路徑匯入自己的圖卡：'),
+          ...pImageBlock('folder_cards_flow.png', 560, '圖 4：資料夾圖卡匯入三路徑操作圖解（支援 PNG / JPG / WebP / GIF / SVG）'),
           pBullet('路徑 A（事前打包，最適合平板離線單檔）：', '將圖檔全部放進專案 cards/ 資料夾，執行 npm run build，即可全部封裝進 index.html。'),
           pBullet('路徑 B（電腦 / Android 網頁直讀資料夾）：', '點「🖼️ 圖卡資料夾」分頁 ➜「📁 選取整個資料夾」，一次挑選目標資料夾，或直接把多張圖卡拖曳至虛線框內。'),
           pBullet('路徑 C（Apple iPad / iPhone 批次全選）：', '點擊「🖼️ 批次全選圖卡 (iPad/iPhone)」➜「選擇檔案」➜ 進入您的圖卡資料夾後點右上角「⋯ ➜ 全選」➜「開啟」，即可將整個資料夾全部圖卡一次載入並保存於本機 IndexedDB。'),
 
           // Section 5: Draw Styles
-          pHeading('五、三大抽牌樣式與雙重配對操作', HeadingLevel.HEADING_1),
-          pHeading('5.1 🎡 幸運大轉盤（支援座號與圖卡縮圖）', HeadingLevel.HEADING_2),
-          pText('選擇「幸運轉盤」後，轉盤會依目前座號或圖卡動態等分色彩扇區，按下「🎯 轉動看手氣！」即啟動五次方物理減速動畫與指針滴答音效，停定後彈出慶祝彩帶與中獎視窗。'),
-          ...pImageBlock('screen_winner_modal.png', 520, '圖 4：中獎揭曉視窗與彩帶慶祝特效（可點「🎯 再抽一次！」快速連抽）'),
+          pHeading('五、四大抽牌樣式與雙重配對操作', HeadingLevel.HEADING_1),
+          pHeading('5.1 🎰 777 水果盤拉吧（預設）與 🎡 幸運大轉盤', HeadingLevel.HEADING_2),
+          pText('「777 水果拉吧」支援單抽三連線大獎，若設定「一次 2 個」或「一次 3 個」則三軸分別顯示不同水果或座號；切換「幸運轉盤」則以五次方物理減速動畫與指針滴答音效揭曉結果。'),
+          ...pImageBlock('screen_winner_modal.png', 520, '圖 5：中獎揭曉視窗與彩帶慶祝特效（可點「🎯 再抽一次！」快速連抽）'),
 
           pHeading('5.2 🃏 3D 神秘翻牌抽卡', HeadingLevel.HEADING_2),
           pText('切換至「翻牌抽卡」模式後，畫面顯示神秘卡片陣列。可先按「🔀 洗牌特效」增加緊張感，接著直接點擊螢幕上任一張卡片，或按「🃏 一鍵隨機翻牌！」以 3D 翻轉揭曉結果。'),
-          ...pImageBlock('screen_card_flip_mode.png', 540, '圖 5：3D 翻牌抽卡舞台與右側資料夾圖卡管理縮圖清單'),
+          ...pImageBlock('screen_card_flip_mode.png', 540, '圖 6：3D 翻牌抽卡舞台與右側資料夾圖卡管理縮圖清單'),
 
           pHeading('5.3 ⚡ 數位滾輪選號機 & ✨ 雙重配對模式', HeadingLevel.HEADING_2),
-          pText('「數位滾輪」以高速跳動 LED 面板呈現，適合大量座號 (1–99) 快速鎖定；若將抽取對象切換為「✨ 雙重配對」，則每次抽籤會同時為您抽出「幸運座號 × 獎勵圖卡」！右上角亦可一鍵切換「🌙 深色主題」以配合投影簡報或夜間派對氣氛。'),
-          ...pImageBlock('screen_digital_dark.png', 540, '圖 6：雙重配對 ＋ 數位滾輪 ＋ 夜間深色主題畫面'),
+          pText('「數位滾輪」以高速跳動 LED 面板呈現，適合大量座號 (1–99) 快速鎖定；若將抽取對象切換為「✨ 雙重配對」，則每次抽籤會同時為您抽出「幸運座號 × 雙語水果圖卡」！右上角亦可一鍵切換「🌙 深色主題」以配合投影簡報或夜間派對氣氛。'),
+          ...pImageBlock('screen_digital_dark.png', 540, '圖 7：雙重配對 ＋ 數位滾輪 ＋ 夜間深色主題畫面'),
 
           // Section 6: Mobile / iPad / iPhone Views
           pHeading('六、iPad 與 iPhone 實機響應式介面展示', HeadingLevel.HEADING_1),
           pText('本工具針對觸控操作與蘋果螢幕安全區 (Safe Area) 最佳化，所有按鈕均達 40px 以上觸控標準，絕無水平跑版：'),
-          ...pImageBlock('screen_ipad_portrait.png', 360, '圖 7：Apple iPad (768×1024) 直立瀏覽畫面'),
-          ...pImageBlock('screen_iphone_portrait.png', 250, '圖 8：Apple iPhone (390×844) 直立瀏覽畫面'),
+          ...pImageBlock('screen_ipad_portrait.png', 360, '圖 8：Apple iPad (768×1024) 預設 777 水果拉吧直立畫面'),
+          ...pImageBlock('screen_iphone_portrait.png', 250, '圖 9：Apple iPhone (390×844) 預設 777 水果拉吧直立畫面'),
 
           // Section 7: Soft Delete, Backup & GAS
           pHeading('七、軟刪除復原、歷史匯出與雲端白名單同步', HeadingLevel.HEADING_1),

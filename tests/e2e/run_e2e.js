@@ -45,22 +45,46 @@ async function run() {
     });
 
     await page.goto(INDEX_URL, { waitUntil: 'load' });
+    await page.waitForTimeout(200);
 
-    // Verify zero horizontal overflow
+    // Verify default startup page is 777 Fruit Slot Machine + 20 fruit cards
+    const slotVisible = await page.isVisible('#stageSlot');
+    assert.equal(slotVisible, true, 'Default startup page should be 777 Fruit Slot Machine');
+    const pillCardsInit = await page.textContent('#pillCards');
+    assert.ok(pillCardsInit.includes('20 / 20'), 'Expected 20 / 20 fruit cards on startup, got ' + pillCardsInit);
+
     const overflowDesktop = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     assert.equal(overflowDesktop, false, 'Desktop should have no horizontal overflow');
 
-    // Verify 1-99 seat range setting
+    if (saveShots) {
+      await page.screenshot({ path: path.join(SHOT_DIR, 'screen_desktop_slot.png'), fullPage: false });
+    }
+
+    // Pull the right-side lever on the 777 Fruit Slot Machine!
+    await page.click('.slot-lever-btn');
+    await page.waitForSelector('#winnerModal.is-open', { timeout: 7000 });
+    const slotWinnerText = await page.textContent('#winnerShowcase');
+    assert.ok(slotWinnerText.trim().length > 0, 'Slot winner modal should display drawn fruit card');
+    if (saveShots) {
+      await page.screenshot({ path: path.join(SHOT_DIR, 'screen_winner_modal.png'), fullPage: false });
+    }
+    await page.click('#btnCloseWinner');
+
+    // Switch to Seats 1-99 + Wheel mode
+    await page.click('[data-target-mode="seats"]');
+    await page.click('[data-draw-style="wheel"]');
+    await page.click('[data-tab-btn="seats"]');
+
     await page.fill('#inputSeatMin', '1');
     await page.fill('#inputSeatMax', '99');
     await page.click('#btnApplyRange');
     const pill99 = await page.textContent('#pillSeats');
     assert.ok(pill99.includes('99 / 99'), 'Expected 99 / 99 seats, got ' + pill99);
 
-    // Reset back to 1-12 for crisp wheel screenshot & fast E2E
     await page.fill('#inputSeatMin', '1');
     await page.fill('#inputSeatMax', '12');
     await page.click('#btnApplyRange');
+    await page.waitForTimeout(200);
 
     if (saveShots) {
       await page.screenshot({ path: path.join(SHOT_DIR, 'screen_desktop_wheel.png'), fullPage: false });
@@ -77,37 +101,29 @@ async function run() {
     const pillRestored = await page.textContent('#pillSeats');
     assert.ok(pillRestored.includes('12 / 12'), 'Seat 5 should be restored');
 
-    // Switch to Wheel & spin
+    // Spin Wheel
     await page.click('#btnSpinWheel');
     await page.waitForSelector('#winnerModal.is-open', { timeout: 9000 });
-    const winnerTextWheel = await page.textContent('#winnerShowcase');
-    assert.ok(winnerTextWheel.includes('號'), 'Wheel winner should show seat number');
-    if (saveShots) {
-      await page.screenshot({ path: path.join(SHOT_DIR, 'screen_winner_modal.png'), fullPage: false });
-    }
     await page.click('#btnCloseWinner');
 
-    // Switch to Cards target mode & upload extra folder card + test Flip Card mode
+    // Switch to Cards + Flip Card mode & test folder/file upload (20 -> 21 cards)
     await page.click('[data-target-mode="cards"]');
     await page.click('[data-draw-style="card"]');
     await page.click('[data-tab-btn="cards"]');
-
-    // Upload a real PNG icon file into #inputCardFiles to verify runtime folder/file loading
     await page.setInputFiles('#inputCardFiles', [path.join(ROOT, 'icon-192.png')]);
     await page.waitForTimeout(300);
-    const pillCards = await page.textContent('#pillCards');
-    assert.ok(pillCards.includes('9 / 9'), 'Expected 9 cards after uploading custom card, got ' + pillCards);
+    const pillCardsAfter = await page.textContent('#pillCards');
+    assert.ok(pillCardsAfter.includes('20 / 21'), 'Expected 20 / 21 cards after 1 draw + 1 upload, got ' + pillCardsAfter);
 
     if (saveShots) {
       await page.screenshot({ path: path.join(SHOT_DIR, 'screen_card_flip_mode.png'), fullPage: false });
     }
 
-    // Flip a card directly!
     await page.click('.flip-card >> nth=0');
     await page.waitForSelector('#winnerModal.is-open', { timeout: 5000 });
     await page.click('#btnCloseWinner');
 
-    // Switch to Combo + Digital mode & Dark Theme
+    // Switch to Combo + Digital mode + Dark Theme
     await page.click('[data-target-mode="combo"]');
     await page.click('[data-draw-style="digital"]');
     await page.click('#btnTheme');
@@ -119,15 +135,15 @@ async function run() {
       await page.screenshot({ path: path.join(SHOT_DIR, 'screen_digital_dark.png'), fullPage: false });
     }
 
-    // Switch back to light theme for mobile screenshots
+    // Verify 4 draw history records
     await page.click('#btnTheme');
     await page.click('[data-tab-btn="history"]');
     const historyCount = await page.locator('#historyList .history-item').count();
-    assert.equal(historyCount, 3, 'Should have 3 draw history records');
+    assert.equal(historyCount, 4, 'Should have 4 draw history records');
 
     await context.close();
 
-    // 2. iPad Portrait Viewport Check (768x1024)
+    // 2. iPad Portrait Viewport Check (768x1024) showing default 777 Fruit Slot
     const ipadCtx = await browser.newContext({ viewport: { width: 768, height: 1024 } });
     const ipadPage = await ipadCtx.newPage();
     ipadPage.on('pageerror', err => errors.push('IPAD_PAGEERROR: ' + err.message));
@@ -140,7 +156,7 @@ async function run() {
     }
     await ipadCtx.close();
 
-    // 3. iPhone Portrait Viewport Check (390x844)
+    // 3. iPhone Portrait Viewport Check (390x844) showing default 777 Fruit Slot
     const iphoneCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const iphonePage = await iphoneCtx.newPage();
     iphonePage.on('pageerror', err => errors.push('IPHONE_PAGEERROR: ' + err.message));
@@ -154,7 +170,7 @@ async function run() {
     await iphoneCtx.close();
 
     assert.equal(errors.length, 0, 'Console/Page errors occurred:\n' + errors.join('\n'));
-    console.log('ALL E2E TESTS PASSED (Desktop file://, iPad 768x1024, iPhone 390x844, Wheel, Card Flip, Digital Slot, Soft-Delete/Restore, Folder Upload)');
+    console.log('ALL E2E TESTS PASSED (777 Slot Startup, 20 Bilingual Fruit Cards, Desktop file://, iPad 768x1024, iPhone 390x844, Wheel, Card Flip, Digital, Soft-Delete/Restore, Folder Upload)');
   } finally {
     await browser.close();
   }

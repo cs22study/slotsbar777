@@ -65,5 +65,17 @@
     });
   }
 
-  return { tick, flip, slotBlip, fanfare };
+  function leverPull(enabled) {
+    if (!enabled) return;
+    playTone(220, 0.07, 'sawtooth', 0.06, 0);
+    playTone(310, 0.09, 'triangle', 0.07, 0.06);
+  }
+
+  function reelLock(enabled, reelIdx) {
+    if (!enabled) return;
+    const freqs = [587.33, 783.99, 1046.5];
+    playTone(freqs[reelIdx % freqs.length], 0.16, 'triangle', 0.085, 0);
+  }
+
+  return { tick, flip, slotBlip, fanfare, leverPull, reelLock };
 });

@@ -17,11 +17,13 @@
    - 完成 `digital.js`（LED 數位滾輪選號機，支援亮/暗雙主題）。
    - 完成 `styles.css` 與 `template.html`（Safe-Area 適配 iPhone 瀏海與 iPad、觸控最小 40px+ 按鈕）。
 4. **預設圖卡與單機打包器**：
-   - 產生 8 張預設 SVG 幸運圖卡於 `cards/`。
+   - 產生 20 張中英雙語向量水果圖卡於 `cards/`（`01_Apple_蘋果.svg` ～ `20_Melon_哈密瓜.svg`，原 8 張幸運卡備份於 `cards_lucky_backup/`）。
    - 透過 `scripts/generate_icons.js` 產出 `icon-192.png` 與 `icon-512.png`。
-   - 透過 `scripts/build_standalone.js` 封裝出自包含單一檔案 `index.html`（約 171 KB）。
-5. **GAS 選用雲端模組 (`gas/`)**：
+   - 透過 `scripts/build_standalone.js` 封裝出自包含單一檔案 `index.html`（約 229 KB）。
+5. **777 水果盤拉吧抽卡模式 (`slot.js`)**：
+   - 完成復古三軸水果盤拉吧機台（跑馬燈燈泡、紅球拉桿、三軸逐一鎖定、三連線 777 大獎），並設為系統預設起啟頁面（預設載入 `cards/` 20 組水果圖卡）。
+6. **GAS 選用雲端模組 (`gas/`)**：
    - 建立 `gas/Code.gs`、`gas/appsscript.json`、`.claspignore`、`.clasp.json.example`。
-6. **自動化測試**：
+7. **自動化測試**：
    - `tests/unit/*.test.js`：11 項單元測試全數通過。
-   - `tests/e2e/run_e2e.js`：驗證 `file://` 單機啟動、Desktop/iPad/iPhone 版面、1-99 座號、軟刪除還原、圖卡資料夾上傳、轉盤/翻牌/數位模式與實機截圖。
+   - `tests/e2e/run_e2e.js`：驗證 `file://` 單機啟動、預設 777 拉吧＋20 張水果圖卡、Desktop/iPad/iPhone 版面、1-99 座號、軟刪除還原、圖卡資料夾上傳、轉盤/翻牌/數位模式與實機截圖。

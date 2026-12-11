@@ -41,15 +41,16 @@
         <div class="segmented-row">
           <span class="segmented-label">抽取對象</span>
           <div class="segmented-group" role="group" aria-label="抽取對象選擇">
-            <button type="button" class="seg-btn is-active" data-target-mode="seats">🔢 座號 (1-99)</button>
-            <button type="button" class="seg-btn" data-target-mode="cards">🖼️ 資料夾圖卡</button>
+            <button type="button" class="seg-btn is-active" data-target-mode="cards">🖼️ 資料夾圖卡</button>
+            <button type="button" class="seg-btn" data-target-mode="seats">🔢 座號 (1-99)</button>
             <button type="button" class="seg-btn" data-target-mode="combo">✨ 雙重配對</button>
           </div>
         </div>
         <div class="segmented-row">
           <span class="segmented-label">抽牌樣式</span>
           <div class="segmented-group" role="group" aria-label="抽牌樣式選擇">
-            <button type="button" class="seg-btn is-active" data-draw-style="wheel">🎡 幸運轉盤</button>
+            <button type="button" class="seg-btn is-active" data-draw-style="slot">🎰 777水果拉吧</button>
+            <button type="button" class="seg-btn" data-draw-style="wheel">🎡 幸運轉盤</button>
             <button type="button" class="seg-btn" data-draw-style="card">🃏 翻牌抽卡</button>
             <button type="button" class="seg-btn" data-draw-style="digital">⚡ 數位滾輪</button>
           </div>
@@ -75,8 +76,16 @@
         </div>
       </div>
 
+      <!-- 777 Fruit Slot Machine View (Default Landing Page) -->
+      <div id="stageSlot" class="stage-viewport">
+        <div id="slotStageBox" style="width:100%; display:flex; justify-content:center;"></div>
+        <div class="stage-cta-row">
+          <button type="button" id="btnStartSlot" data-draw-trigger class="btn btn-accent btn-lg">🎰 拉下啟動 777！</button>
+        </div>
+      </div>
+
       <!-- Wheel View -->
-      <div id="stageWheel" class="stage-viewport">
+      <div id="stageWheel" class="stage-viewport" style="display:none">
         <div class="wheel-wrapper">
           <div id="wheelPointer" class="wheel-pointer" aria-hidden="true"></div>
           <canvas id="wheelCanvas" width="380" height="380" aria-label="幸運大轉盤"></canvas>
@@ -107,13 +116,13 @@
     <!-- Right Column: Configuration & History -->
     <aside class="panel" aria-label="座號與圖卡管理">
       <div class="tabs-nav" role="tablist">
-        <button type="button" class="tab-btn is-active" data-tab-btn="seats">🔢 座號設定</button>
-        <button type="button" class="tab-btn" data-tab-btn="cards">🖼️ 圖卡資料夾</button>
+        <button type="button" class="tab-btn is-active" data-tab-btn="cards">🖼️ 圖卡資料夾</button>
+        <button type="button" class="tab-btn" data-tab-btn="seats">🔢 座號設定</button>
         <button type="button" class="tab-btn" data-tab-btn="history">📜 中籤紀錄</button>
       </div>
 
       <!-- Tab 1: Seats -->
-      <div class="tab-pane is-active" data-tab-pane="seats">
+      <div class="tab-pane" data-tab-pane="seats">
         <div class="section-card">
           <h3 class="section-title">快速範圍設定 (1-99 任意數)</h3>
           <div class="input-row">
@@ -143,7 +152,7 @@
       </div>
 
       <!-- Tab 2: Cards -->
-      <div class="tab-pane" data-tab-pane="cards">
+      <div class="tab-pane is-active" data-tab-pane="cards">
         <div class="section-card">
           <div id="cardDropZone" class="drop-zone">
             <div style="font-weight:800;">📂 載入您資料夾內的全部圖卡</div>

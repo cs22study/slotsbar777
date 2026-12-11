@@ -9,17 +9,17 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (Security, Random) {
   'use strict';
 
-  const STORAGE_KEY = 'lucky_picker_state_v1';
+  const STORAGE_KEY = 'lucky_picker_state_v2';
   const MAX_HISTORY = 300;
   const MAX_UNDO = 30;
 
   function createDefaultState(bundledCards) {
     const initialCards = Array.isArray(bundledCards) ? bundledCards.map(normalizeCard).filter(Boolean) : [];
     return {
-      version: 1,
+      version: 2,
       settings: {
-        targetMode: 'seats',   // 'seats' | 'cards' | 'combo'
-        drawStyle: 'wheel',    // 'wheel' | 'card' | 'digital'
+        targetMode: 'cards',   // 'seats' | 'cards' | 'combo'
+        drawStyle: 'slot',     // 'slot' | 'wheel' | 'card' | 'digital'
         allowRepeat: false,
         drawCount: 1,
         soundEnabled: true,

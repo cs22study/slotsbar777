@@ -60,18 +60,18 @@ const WORKFLOW_HTML = `<!DOCTYPE html>
     <div class="arrow">➜</div>
     <div class="step s2">
       <div class="badge">STEP 2 準備抽籤池</div>
-      <div class="icon">🔢</div>
-      <div class="title">設定座號與圖卡</div>
-      <div class="desc">設定 <b>1–99 任意座號</b>（支援跳號與常用名單），並匯入資料夾內全部圖卡或使用內建幸運卡。</div>
-      <div class="tags"><span class="tag">座號 1-99</span><span class="tag">資料夾圖卡</span><span class="tag">座號+圖卡配對</span></div>
+      <div class="icon">🍎</div>
+      <div class="title">20組水果圖卡與座號</div>
+      <div class="desc">內建 <b>20 組雙語水果圖卡</b>（含英文單字與中文名），亦可匯入資料夾圖卡或設定 <b>1–99 座號</b>。</div>
+      <div class="tags"><span class="tag">20組水果卡</span><span class="tag">資料夾圖卡</span><span class="tag">座號 1-99</span></div>
     </div>
     <div class="arrow">➜</div>
     <div class="step s3">
       <div class="badge">STEP 3 選擇抽牌樣式</div>
-      <div class="icon">🎡</div>
-      <div class="title">切換 3 大互動樣式</div>
-      <div class="desc">依課堂或活動情境自由切換視覺動畫、連抽人數 (1/2/3/5) 與「不重複／可重複」模式。</div>
-      <div class="tags"><span class="tag">🎡 幸運轉盤</span><span class="tag">🃏 翻牌抽卡</span><span class="tag">⚡ 數位滾輪</span></div>
+      <div class="icon">🎰</div>
+      <div class="title">777 拉吧與三大樣式</div>
+      <div class="desc">預設啟動 <b>777 水果盤拉吧</b>（可拉右側紅球拉桿），並支援轉盤、3D 翻牌、數位滾輪與雙重配對。</div>
+      <div class="tags"><span class="tag">🎰 777水果拉吧</span><span class="tag">🎡 幸運轉盤</span><span class="tag">🃏 翻牌 / ⚡ 數位</span></div>
     </div>
     <div class="arrow">➜</div>
     <div class="step s4">

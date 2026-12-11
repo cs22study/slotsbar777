@@ -18,9 +18,13 @@ function createMemStorage() {
 test('store draws without replacement, resets pool, and persists', () => {
   const storage = createMemStorage();
   const bundled = scanCardsFolder(path.resolve(__dirname, '../../cards'));
-  assert.ok(bundled.length >= 8);
+  assert.equal(bundled.length, 20, 'Should have 20 bilingual fruit cards bundled');
 
   const store = StoreLib.createStore({ storage, bundledCards: bundled });
+  assert.equal(store.getState().settings.drawStyle, 'slot');
+  assert.equal(store.getState().settings.targetMode, 'cards');
+
+  store.updateSettings({ targetMode: 'seats' });
   store.setSeatRange(1, 5);
   assert.equal(store.getAvailableSeats().length, 5);
 

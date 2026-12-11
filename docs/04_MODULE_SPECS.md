@@ -6,7 +6,8 @@
 | `src/js/random.js` | `LuckyRandom` | `crypto.getRandomValues` 拒絕採樣均勻隨機數、Fisher-Yates 洗牌、1-99 座號區間/逗號表達式解析 |
 | `src/js/store.js` | `LuckyStore` | 單一可信狀態機 (座號、圖卡、歷史紀錄、預設名單、軟刪除回收桶、30 步 Undo、JSON 備份) |
 | `src/js/idb.js` | `LuckyIdb` | IndexedDB (`lucky_picker_idb_v1`) 本機持久化大量使用者資料夾圖卡 |
-| `src/js/sound.js` | `LuckySound` | Web Audio API 合成轉盤滴答聲、翻牌音效、數位滾動音與中獎歡呼和弦 |
+| `src/js/sound.js` | `LuckySound` | Web Audio API 合成拉吧拉桿、滾軸鎖定、轉盤滴答、翻牌與中獎歡呼和弦 |
+| `src/js/slot.js` | `LuckySlotUI` | 777 復古水果盤拉吧機台（預設起啟模式），含三軸垂直滾輪、實體感拉桿與逐軸鎖定 |
 | `src/js/wheel.js` | `LuckyWheel` | 高解析度 Canvas 幸運大轉盤，支援 1-99 號或圖卡縮圖嵌入與五次方減速動畫 |
 | `src/js/cards.js` | `LuckyCardsUI` | 3D CSS `rotateY(180deg)` 翻牌舞台與洗牌波浪動畫 |
 | `src/js/digital.js` | `LuckyDigitalUI` | 數位 LED 滾輪選號面板，支援圖卡縮圖預覽與鎖定閃耀效果 |

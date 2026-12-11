@@ -21,6 +21,7 @@
         targetMode: 'cards',   // 'seats' | 'cards' | 'combo'
         drawStyle: 'slot',     // 'slot' | 'wheel' | 'card' | 'digital'
         slotLayout: '3',       // '1' | '2' | '3' | 'triple'
+        reelOrderMode: 'sequential', // 'sequential' | 'random'
         winnerDisplaySec: 5,   // 0 (manual) | 2 | 3 | 5 | 8 | 10 | 15
         allowRepeat: false,
         drawCount: 3,

@@ -1,11 +1,12 @@
 (function (root, factory) {
   const Security = typeof module === 'object' && module.exports ? require('./security.js') : root.LuckySecurity;
-  const api = factory(Security);
+  const Random = typeof module === 'object' && module.exports ? require('./random.js') : root.LuckyRandom;
+  const api = factory(Security, Random);
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   }
   root.LuckySlotUI = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (Security) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Security, Random) {
   'use strict';
 
   // Precompute normalized monotonic Slow -> Fast -> Slow curve table
@@ -39,6 +40,30 @@
     return a + (b - a) * frac;
   }
 
+  /**
+   * Builds a genuine circular reel sequence (either sequential or cached random order)
+   * and returns the consecutive strip slice ending on `target` with true above/below neighbors.
+   */
+  function buildCircularTrackItems(strip, target, totalCells) {
+    const n = strip.length;
+    if (n === 0) return { cells: [], above: target, center: target, below: target };
+    let targetIdx = strip.findIndex(x => x.id === target.id);
+    if (targetIdx === -1) targetIdx = 0;
+
+    const cells = [];
+    for (let i = 0; i < totalCells; i++) {
+      const rel = i - (totalCells - 2); // totalCells - 2 lands on rel === 0 (targetIdx)
+      const idx = ((targetIdx + rel) % n + n) % n;
+      cells.push(strip[idx]);
+    }
+    return {
+      cells,
+      above: cells[totalCells - 3],
+      center: cells[totalCells - 2],
+      below: cells[totalCells - 1]
+    };
+  }
+
   function createSlotController(container, options) {
     const opts = options || {};
     let isSpinning = false;
@@ -51,11 +76,44 @@
     let reelTrackEls = [];
     let currentReelCount = 3;
     let hasLandedResult = false;
+    let cachedRandomStrips = [null, null, null];
 
     function getReelCountForLayout(layout) {
       if (layout === '1') return 1;
       if (layout === '2') return 2;
       return 3; // '3' or 'triple'
+    }
+
+    function resolveStrip(itemsPool, orderMode, reelIdx) {
+      if (!Array.isArray(itemsPool) || itemsPool.length === 0) return [];
+      if (orderMode !== 'random') {
+        return itemsPool.slice();
+      }
+      const poolMap = new Map(itemsPool.map(it => [it.id, it]));
+      const existing = cachedRandomStrips[reelIdx];
+      if (Array.isArray(existing) && existing.length > 0) {
+        // Keep existing shuffled relative order for remaining items, append any newly added items shuffled
+        const kept = existing.filter(c => poolMap.has(c.id)).map(c => poolMap.get(c.id));
+        const keptIds = new Set(kept.map(c => c.id));
+        const extras = itemsPool.filter(it => !keptIds.has(it.id));
+        if (kept.length > 0 && extras.length === 0) {
+          cachedRandomStrips[reelIdx] = kept;
+          return kept;
+        }
+        if (kept.length > 0) {
+          const merged = kept.concat(Random.shuffleArray(extras));
+          cachedRandomStrips[reelIdx] = merged;
+          return merged;
+        }
+      }
+      const shuffled = Random.shuffleArray(itemsPool);
+      cachedRandomStrips[reelIdx] = shuffled;
+      return shuffled;
+    }
+
+    function reshuffleStrips() {
+      cachedRandomStrips = [null, null, null];
+      hasLandedResult = false;
     }
 
     function makeCell(item) {
@@ -90,7 +148,7 @@
       return (typeof window !== 'undefined' && window.innerWidth <= 520) ? 92 : 118;
     }
 
-    function buildMachine(previewPool, layout) {
+    function buildMachine(previewPool, layout, orderMode) {
       const reelCount = getReelCountForLayout(layout);
       currentReelCount = reelCount;
       container.textContent = '';
@@ -143,9 +201,7 @@
       reelsRowEl.className = 'slot-reels-row';
       reelsRowEl.style.gridTemplateColumns = 'repeat(' + reelCount + ', minmax(0, 1fr))';
 
-      const samples = Array.isArray(previewPool) && previewPool.length > 0
-        ? previewPool
-        : [{ label: '準備中', shortLabel: '★' }];
+      const hasPool = Array.isArray(previewPool) && previewPool.length > 0;
 
       for (let r = 0; r < reelCount; r++) {
         const reelWin = document.createElement('div');
@@ -154,8 +210,11 @@
         const track = document.createElement('div');
         track.className = 'slot-reel-track';
 
+        const strip = hasPool ? resolveStrip(previewPool, orderMode, r) : [{ label: '準備中', shortLabel: '★' }];
+        const n = strip.length;
+        const offset = orderMode === 'random' ? 0 : (r * 3) % n;
         for (let row = 0; row < 3; row++) {
-          const item = samples[(r * 3 + row) % samples.length];
+          const item = strip[(offset + row) % n];
           track.appendChild(makeCell(item));
         }
         track.style.transform = 'translateY(calc(-1 * var(--slot-cell-h, 118px)))';
@@ -170,30 +229,45 @@
 
       statusBanner = document.createElement('div');
       statusBanner.className = 'slot-status-bar';
-      statusBanner.textContent = previewPool && previewPool.length > 0
-        ? '拉下右側紅球拉桿或點下方按鈕，開始抽籤！'
+      statusBanner.textContent = hasPool
+        ? ('拉下右側立體拉桿或點下方按鈕（目前：' + (orderMode === 'random' ? '隨機排列' : '循序排列') + '）')
         : '請先到「進階設定」設定座號或匯入圖卡！';
       cabinet.appendChild(statusBanner);
 
+      // 3D Mechanical Pull Lever Assembly (Right Side)
       const leverMount = document.createElement('div');
       leverMount.className = 'slot-lever-mount';
+
+      const leverJoint = document.createElement('div');
+      leverJoint.className = 'slot-lever-joint';
 
       leverBtn = document.createElement('button');
       leverBtn.type = 'button';
       leverBtn.className = 'slot-lever-btn';
-      leverBtn.setAttribute('aria-label', '拉下歡樂拉吧拉桿開始抽籤');
+      leverBtn.setAttribute('aria-label', '拉下立體拉桿開始抽籤');
       leverBtn.title = '點擊拉下紅球拉桿啟動！';
+
+      const groove = document.createElement('div');
+      groove.className = 'slot-lever-groove';
+
+      const castShadow = document.createElement('div');
+      castShadow.className = 'slot-lever-shadow';
 
       const arm = document.createElement('div');
       arm.className = 'slot-lever-arm';
+      const collar = document.createElement('div');
+      collar.className = 'slot-lever-collar';
       const knob = document.createElement('div');
       knob.className = 'slot-lever-knob';
+      arm.appendChild(collar);
       arm.appendChild(knob);
 
       const leverText = document.createElement('div');
       leverText.className = 'slot-lever-caption';
       leverText.textContent = '拉桿';
 
+      leverBtn.appendChild(groove);
+      leverBtn.appendChild(castShadow);
       leverBtn.appendChild(arm);
       leverBtn.appendChild(leverText);
       leverBtn.addEventListener('click', () => {
@@ -202,6 +276,7 @@
         }
       });
 
+      leverMount.appendChild(leverJoint);
       leverMount.appendChild(leverBtn);
 
       stage.appendChild(cabinet);
@@ -209,42 +284,42 @@
       container.appendChild(stage);
     }
 
-    function renderIdle(previewPool, layout, forceReset) {
+    function renderIdle(previewPool, layout, orderMode, forceReset) {
       if (isSpinning) return;
       if (hasLandedResult && !forceReset && getReelCountForLayout(layout) === currentReelCount && machineEl) {
         return;
       }
       hasLandedResult = false;
-      buildMachine(previewPool, layout);
+      buildMachine(previewPool, layout, orderMode || 'sequential');
     }
 
     function markReset() {
       hasLandedResult = false;
     }
 
-    function spin(pool, targetItems, layout, callbacks) {
+    function spin(pool, targetItems, layout, orderMode, callbacks) {
       if (isSpinning) return;
       const cb = callbacks || {};
       const itemsPool = Array.isArray(pool) && pool.length > 0 ? pool : targetItems;
       if (!itemsPool || itemsPool.length === 0) return;
 
+      const mode = orderMode || 'sequential';
       const reelCount = getReelCountForLayout(layout);
       isSpinning = true;
       hasLandedResult = false;
-      buildMachine(itemsPool, layout);
+      buildMachine(itemsPool, layout, mode);
 
       if (leverBtn) {
         leverBtn.disabled = true;
         leverBtn.classList.add('is-pulled');
         setTimeout(() => {
           if (leverBtn) leverBtn.classList.remove('is-pulled');
-        }, 420);
+        }, 560);
       }
       if (machineEl) machineEl.classList.add('is-spinning');
       if (statusBanner) statusBanner.textContent = '✨ 慢慢啟動 → 加速旋轉 → 緩慢停定中…';
 
       const cellH = measureCellHeight(reelTrackEls[0]);
-      // Total spin duration ~5.0 seconds (last reel finishes right at 5000ms)
       const baseDurations = reelCount === 1
         ? [5000]
         : reelCount === 2
@@ -261,19 +336,17 @@
         const track = reelTrackEls[r];
         const reelWin = reelWinEls[r];
         const target = targetItems[r] || targetItems[0];
-        const alt1 = itemsPool.find(x => x.id !== target.id) || target;
-        const alt2 = itemsPool.slice().reverse().find(x => x.id !== target.id && x.id !== alt1.id) || alt1;
+        const strip = resolveStrip(itemsPool, mode, r);
         const totalCells = baseCounts[r];
+        const built = buildCircularTrackItems(strip, target, totalCells);
 
         track.textContent = '';
-        for (let i = 0; i < totalCells - 3; i++) {
-          const sample = itemsPool[Math.floor(Math.random() * itemsPool.length)];
-          track.appendChild(makeCell(sample));
+        let winningCell = null;
+        for (let i = 0; i < built.cells.length; i++) {
+          const cellEl = makeCell(built.cells[i]);
+          if (i === totalCells - 2) winningCell = cellEl;
+          track.appendChild(cellEl);
         }
-        track.appendChild(makeCell(alt1));
-        const winningCell = makeCell(target);
-        track.appendChild(winningCell);
-        track.appendChild(makeCell(alt2));
 
         const targetOffsetY = -((totalCells - 2) * cellH);
         const startTime = performance.now();
@@ -297,10 +370,11 @@
             rafIds[r] = requestAnimationFrame(animateReel);
           } else {
             track.style.transform = 'translateY(' + targetOffsetY + 'px)';
-            track.dataset.landedLabel = target.label || '';
-            // Highlight winning reel window & cell with animated rainbow frame (七彩框)!
+            track.dataset.landedLabel = built.center.label || '';
+            track.dataset.aboveLabel = built.above.label || '';
+            track.dataset.belowLabel = built.below.label || '';
             if (reelWin) reelWin.classList.add('is-winner-rainbow');
-            winningCell.classList.add('is-winner-cell-rainbow');
+            if (winningCell) winningCell.classList.add('is-winner-cell-rainbow');
 
             if (typeof cb.onReelLock === 'function') cb.onReelLock(r);
             finishedCount++;
@@ -334,8 +408,17 @@
       isSpinning = false;
     }
 
-    return { renderIdle, markReset, spin, cancel, isSpinning: () => isSpinning, easeSlowFastSlow };
+    return {
+      renderIdle,
+      markReset,
+      reshuffleStrips,
+      spin,
+      cancel,
+      isSpinning: () => isSpinning,
+      easeSlowFastSlow,
+      buildCircularTrackItems
+    };
   }
 
-  return { createSlotController, easeSlowFastSlow };
+  return { createSlotController, easeSlowFastSlow, buildCircularTrackItems };
 });

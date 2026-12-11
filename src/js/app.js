@@ -175,6 +175,13 @@
     document.querySelectorAll('[data-slot-layout]').forEach(btn => {
       btn.classList.toggle('is-active', btn.dataset.slotLayout === (s.settings.slotLayout || '3'));
     });
+    document.querySelectorAll('[data-reel-order]').forEach(btn => {
+      btn.classList.toggle('is-active', btn.dataset.reelOrder === (s.settings.reelOrderMode || 'sequential'));
+    });
+    const reshuffleBtn = $('btnReshuffleReel');
+    if (reshuffleBtn) {
+      reshuffleBtn.style.display = (s.settings.reelOrderMode === 'random') ? 'inline-flex' : 'none';
+    }
 
     const availSeats = store.getAvailableSeats().length;
     const totalSeats = s.seats.active.length;
@@ -209,7 +216,7 @@
     const pool = buildStagePoolItems();
 
     if (style === 'slot' && slotCtrl) {
-      slotCtrl.renderIdle(pool, s.settings.slotLayout || '3');
+      slotCtrl.renderIdle(pool, s.settings.slotLayout || '3', s.settings.reelOrderMode || 'sequential');
     } else if (style === 'wheel' && wheelCtrl) {
       wheelCtrl.setItems(pool);
       wheelCtrl.resize();
@@ -624,7 +631,7 @@
       }
       setBusy(true);
       Sound.leverPull(soundOn);
-      slotCtrl.spin(slotPool, targets, layout, {
+      slotCtrl.spin(slotPool, targets, layout, s.settings.reelOrderMode || 'sequential', {
         onTick: step => Sound.slotBlip(soundOn, step),
         onReelLock: r => Sound.reelLock(soundOn, r),
         onDone: () => {
@@ -866,6 +873,27 @@
         if (slotCtrl) slotCtrl.markReset();
         store.updateSettings({ slotLayout: layout, drawCount: count });
       });
+    });
+
+    document.querySelectorAll('[data-reel-order]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (isAnimating) return;
+        const orderMode = btn.dataset.reelOrder;
+        if (slotCtrl) {
+          if (orderMode === 'random') slotCtrl.reshuffleStrips();
+          else slotCtrl.markReset();
+        }
+        store.updateSettings({ reelOrderMode: orderMode });
+        showToast(orderMode === 'random' ? '已切換為「隨機排列」並完成洗牌' : '已切換為「循序排列」');
+      });
+    });
+
+    $('btnReshuffleReel').addEventListener('click', () => {
+      if (isAnimating || !slotCtrl) return;
+      slotCtrl.reshuffleStrips();
+      Sound.flip(store.getState().settings.soundEnabled);
+      renderStage();
+      showToast('已重新隨機洗牌排列滾輪！');
     });
 
     $('btnOpenSettings').addEventListener('click', () => {

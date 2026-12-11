@@ -98,6 +98,29 @@ test('slot easing curve starts slow, accelerates in middle, and glides slowly to
   assert.ok(midSpeed > endSpeed * 4, 'End tail should glide slowly compared to middle');
 });
 
+test('buildCircularTrackItems preserves authentic above and below neighbors with wrap-around', () => {
+  const SlotUI = require('../../src/js/slot.js');
+  const strip = Array.from({ length: 20 }, (_, i) => ({ id: 'c' + (i + 1), label: 'Card_' + (i + 1) }));
+
+  // Stop at first item -> above is Card_20, below is Card_2
+  const atFirst = SlotUI.buildCircularTrackItems(strip, strip[0], 22);
+  assert.equal(atFirst.above.label, 'Card_20');
+  assert.equal(atFirst.center.label, 'Card_1');
+  assert.equal(atFirst.below.label, 'Card_2');
+
+  // Stop at Card_11 (index 10) -> above is Card_10, below is Card_12
+  const atMid = SlotUI.buildCircularTrackItems(strip, strip[10], 22);
+  assert.equal(atMid.above.label, 'Card_10');
+  assert.equal(atMid.center.label, 'Card_11');
+  assert.equal(atMid.below.label, 'Card_12');
+
+  // Stop at last item (index 19) -> above is Card_19, below is Card_1
+  const atLast = SlotUI.buildCircularTrackItems(strip, strip[19], 22);
+  assert.equal(atLast.above.label, 'Card_19');
+  assert.equal(atLast.center.label, 'Card_20');
+  assert.equal(atLast.below.label, 'Card_1');
+});
+
 test('standalone index.html exists and contains zero external script/stylesheet URLs or forbidden words', () => {
   const htmlPath = path.resolve(__dirname, '../../index.html');
   assert.equal(fs.existsSync(htmlPath), true);

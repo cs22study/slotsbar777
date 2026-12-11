@@ -99,11 +99,25 @@ async function run() {
     const rainbowBoxes = await page.locator('.winner-box.is-rainbow-winner').count();
     assert.equal(rainbowBoxes, 3, 'All 3 winner spotlight boxes should have rainbow frame');
 
-    // Verify landed reels did NOT swap to another card after stopping!
-    const landedLabels = await page.evaluate(() => Array.from(document.querySelectorAll('.slot-reel-track')).map(t => t.dataset.landedLabel));
-    assert.equal(landedLabels.length, 3);
-    for (const lbl of landedLabels) {
-      assert.ok(lbl && slotWinnerText.includes(lbl), 'Landed reel label "' + lbl + '" must match winner modal without swapping');
+    // Verify landed reels did NOT swap to another card after stopping, AND verify true sequential above/below neighbors!
+    const reelStates = await page.evaluate(() => Array.from(document.querySelectorAll('.slot-reel-track')).map(t => ({
+      above: t.dataset.aboveLabel,
+      center: t.dataset.landedLabel,
+      below: t.dataset.belowLabel
+    })));
+    assert.equal(reelStates.length, 3);
+    const orderedNames = fs.readdirSync(path.join(ROOT, 'cards'))
+      .filter(f => f.endsWith('.svg'))
+      .sort((a, b) => a.localeCompare(b, 'zh-Hant'))
+      .map(f => f.replace(/\.svg$/, ''));
+    for (const st of reelStates) {
+      assert.ok(st.center && slotWinnerText.includes(st.center), 'Landed reel label "' + st.center + '" must match winner modal without swapping');
+      const idx = orderedNames.indexOf(st.center);
+      assert.ok(idx !== -1, 'Card should exist in ordered deck');
+      const expectedAbove = orderedNames[(idx - 1 + orderedNames.length) % orderedNames.length];
+      const expectedBelow = orderedNames[(idx + 1) % orderedNames.length];
+      assert.equal(st.above, expectedAbove, 'Above neighbor must be real previous card');
+      assert.equal(st.below, expectedBelow, 'Below neighbor must be real next card');
     }
 
     if (saveShots) {
@@ -114,6 +128,14 @@ async function run() {
     await page.waitForTimeout(2500);
     const stillOpen = await page.evaluate(() => document.getElementById('winnerModal').classList.contains('is-open'));
     assert.equal(stillOpen, false, 'Winner modal should auto-close after configured seconds');
+
+    // Also test toggling Random Reel Order (隨機排列) inside Advanced Settings
+    await page.click('#btnOpenSettings');
+    await page.click('[data-reel-order="random"]');
+    assert.equal(await page.isVisible('#btnReshuffleReel'), true, 'Reshuffle button should appear in random mode');
+    await page.click('#btnReshuffleReel');
+    await page.click('[data-reel-order="sequential"]');
+    await page.click('#btnCloseSettings');
 
     // Open Advanced Settings -> switch to Seats 1-99 + Wheel mode
     await page.click('#btnOpenSettings');

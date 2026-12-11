@@ -1,0 +1,87 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const StoreLib = require('../../src/js/store.js');
+const { scanCardsFolder } = require('../../scripts/build_standalone.js');
+
+function createMemStorage() {
+  const map = new Map();
+  return {
+    getItem: k => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v))
+  };
+}
+
+test('store draws without replacement, resets pool, and persists', () => {
+  const storage = createMemStorage();
+  const bundled = scanCardsFolder(path.resolve(__dirname, '../../cards'));
+  assert.ok(bundled.length >= 8);
+
+  const store = StoreLib.createStore({ storage, bundledCards: bundled });
+  store.setSeatRange(1, 5);
+  assert.equal(store.getAvailableSeats().length, 5);
+
+  const r1 = store.drawResults();
+  assert.equal(r1.ok, true);
+  assert.equal(r1.pickedSeats.length, 1);
+  assert.equal(store.getAvailableSeats().length, 4);
+
+  store.resetDrawnPool();
+  assert.equal(store.getAvailableSeats().length, 5);
+
+  // Persistence check
+  const store2 = StoreLib.createStore({ storage, bundledCards: bundled });
+  assert.equal(store2.getState().history.active.length, 1);
+});
+
+test('soft-delete & restore works for seats, cards, history, and undo', () => {
+  const storage = createMemStorage();
+  const bundled = scanCardsFolder(path.resolve(__dirname, '../../cards'));
+  const store = StoreLib.createStore({ storage, bundledCards: bundled });
+
+  // Seat soft delete & restore
+  assert.equal(store.excludeSeat(7, '請假'), true);
+  assert.equal(store.getState().seats.active.includes(7), false);
+  assert.equal(store.getTrashSummary().seats.length, 1);
+  assert.equal(store.restoreSeat(7), true);
+  assert.equal(store.getState().seats.active.includes(7), true);
+
+  // Card soft delete & restore
+  const firstCardId = bundled[0].id;
+  assert.equal(store.softDeleteCard(firstCardId), true);
+  assert.equal(store.getTrashSummary().cards.length, 1);
+  assert.equal(store.restoreCard(firstCardId), true);
+  assert.equal(store.getTrashSummary().cards.length, 0);
+
+  // History soft delete & undo
+  store.drawResults();
+  const histId = store.getState().history.active[0].id;
+  assert.equal(store.softDeleteHistory(histId), true);
+  assert.equal(store.getState().history.active.length, 0);
+  assert.equal(store.getTrashSummary().history.length, 1);
+  assert.ok(store.undo());
+  assert.equal(store.getState().history.active.length, 1);
+});
+
+test('combo mode draws both seat and card simultaneously', () => {
+  const storage = createMemStorage();
+  const bundled = scanCardsFolder(path.resolve(__dirname, '../../cards'));
+  const store = StoreLib.createStore({ storage, bundledCards: bundled });
+  store.updateSettings({ targetMode: 'combo', drawCount: 2 });
+  const res = store.drawResults();
+  assert.equal(res.ok, true);
+  assert.equal(res.pickedSeats.length, 2);
+  assert.equal(res.pickedCards.length, 2);
+});
+
+test('standalone index.html exists and contains zero external script/stylesheet URLs', () => {
+  const htmlPath = path.resolve(__dirname, '../../index.html');
+  assert.equal(fs.existsSync(htmlPath), true);
+  const html = fs.readFileSync(htmlPath, 'utf8');
+  assert.ok(html.includes('window.__BUNDLED_CARDS__'));
+  assert.equal(/<script[^>]+src=["']https?:/i.test(html), false);
+  assert.equal(/<link[^>]+href=["']https?:/i.test(html), false);
+});

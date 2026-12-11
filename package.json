@@ -1,0 +1,18 @@
+{
+  "name": "lucky-card-wheel-picker",
+  "version": "1.0.0",
+  "description": "抽牌選號器_網頁轉盤看手氣lucky — 支援 iPad/iPhone/Android/桌面單機執行的跨平台座號與圖卡抽籤轉盤工具",
+  "scripts": {
+    "build": "node scripts/build_standalone.js",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:e2e": "node tests/e2e/run_e2e.js",
+    "test": "node --test tests/unit/*.test.js && node tests/e2e/run_e2e.js",
+    "docs:manual": "node scripts/generate_manual.js"
+  },
+  "keywords": ["lucky-wheel", "card-picker", "seat-number", "offline-html", "pwa"],
+  "license": "MIT",
+  "devDependencies": {
+    "docx": "^9.5.1",
+    "playwright-core": "^1.52.0"
+  }
+}

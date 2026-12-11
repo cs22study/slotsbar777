@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480" width="360" height="480">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="480" rx="28" fill="url(#bg)"/>
+  <rect x="16" y="16" width="328" height="448" rx="20" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="4"/>
+  <circle cx="180" cy="185" r="88" fill="rgba(255,255,255,0.22)"/>
+  <text x="180" y="210" font-size="96" text-anchor="middle" dominant-baseline="middle">🏆</text>
+  <rect x="38" y="318" width="284" height="106" rx="16" fill="rgba(255,255,255,0.92)"/>
+  <text x="180" y="362" font-family="Microsoft JhengHei, PingFang TC, sans-serif" font-size="30" font-weight="bold" fill="#0f172a" text-anchor="middle">加分獎勵卡</text>
+  <text x="180" y="400" font-family="Arial, sans-serif" font-size="16" font-weight="bold" letter-spacing="3" fill="#64748b" text-anchor="middle">BONUS +5</text>
+</svg>

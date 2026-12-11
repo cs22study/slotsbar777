@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#4f46e5">
+  <title>抽牌選號器_網頁轉盤看手氣lucky</title>
+  <!--PWA_LINKS-->
+  <style>
+/*INLINE_CSS*/
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🎯</div>
+      <div>
+        <h1 class="brand-title">抽牌選號器 Lucky</h1>
+        <div class="brand-sub">單機離線可用｜支援 iPad・iPhone・Android・電腦</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="btnUndo" class="btn btn-sm" disabled>↩️ 復原</button>
+      <button type="button" id="btnOpenTrash" class="btn btn-sm">
+        🗑️ 回收桶 <span id="trashCountBadge" class="badge-count" style="display:none">0</span>
+      </button>
+      <button type="button" id="btnSound" class="btn btn-sm">🔊 音效開</button>
+      <button type="button" id="btnTheme" class="btn btn-sm">🌙 深色</button>
+      <button type="button" id="btnCloudBackup" class="btn btn-sm">☁️ 備份/同步</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- Left Column: Draw Stage -->
+    <section class="panel" aria-label="抽籤主舞台">
+      <div class="mode-bar">
+        <div class="segmented-row">
+          <span class="segmented-label">抽取對象</span>
+          <div class="segmented-group" role="group" aria-label="抽取對象選擇">
+            <button type="button" class="seg-btn is-active" data-target-mode="seats">🔢 座號 (1-99)</button>
+            <button type="button" class="seg-btn" data-target-mode="cards">🖼️ 資料夾圖卡</button>
+            <button type="button" class="seg-btn" data-target-mode="combo">✨ 雙重配對</button>
+          </div>
+        </div>
+        <div class="segmented-row">
+          <span class="segmented-label">抽牌樣式</span>
+          <div class="segmented-group" role="group" aria-label="抽牌樣式選擇">
+            <button type="button" class="seg-btn is-active" data-draw-style="wheel">🎡 幸運轉盤</button>
+            <button type="button" class="seg-btn" data-draw-style="card">🃏 翻牌抽卡</button>
+            <button type="button" class="seg-btn" data-draw-style="digital">⚡ 數位滾輪</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-toolbar">
+        <div class="pool-pills">
+          <span id="pillSeats" class="pill">座號待抽 30 / 30</span>
+          <span id="pillCards" class="pill">圖卡待抽 8 / 8</span>
+        </div>
+        <div class="stage-options">
+          <label class="toggle-label">
+            <input type="checkbox" id="chkAllowRepeat"> 可重複抽
+          </label>
+          <select id="selDrawCount" class="select-inline" aria-label="一次抽取數量">
+            <option value="1">一次 1 個</option>
+            <option value="2">一次 2 個</option>
+            <option value="3">一次 3 個</option>
+            <option value="5">一次 5 個</option>
+          </select>
+          <button type="button" id="btnResetPool" class="btn btn-sm">🔄 重置已抽池</button>
+        </div>
+      </div>
+
+      <!-- Wheel View -->
+      <div id="stageWheel" class="stage-viewport">
+        <div class="wheel-wrapper">
+          <div id="wheelPointer" class="wheel-pointer" aria-hidden="true"></div>
+          <canvas id="wheelCanvas" width="380" height="380" aria-label="幸運大轉盤"></canvas>
+        </div>
+        <div class="stage-cta-row">
+          <button type="button" id="btnSpinWheel" data-draw-trigger class="btn btn-primary btn-lg">🎯 轉動看手氣！</button>
+        </div>
+      </div>
+
+      <!-- Card Flip View -->
+      <div id="stageCard" class="stage-viewport" style="display:none">
+        <div id="cardDeckContainer" style="width:100%"></div>
+        <div class="stage-cta-row">
+          <button type="button" id="btnShuffleDeck" class="btn">🔀 洗牌特效</button>
+          <button type="button" id="btnDrawCard" data-draw-trigger class="btn btn-accent btn-lg">🃏 一鍵隨機翻牌！</button>
+        </div>
+      </div>
+
+      <!-- Digital Slot View -->
+      <div id="stageDigital" class="stage-viewport" style="display:none">
+        <div id="digitalStageBox" style="width:100%; display:flex; justify-content:center;"></div>
+        <div class="stage-cta-row">
+          <button type="button" id="btnStartDigital" data-draw-trigger class="btn btn-primary btn-lg">⚡ 開始數位選號！</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Configuration & History -->
+    <aside class="panel" aria-label="座號與圖卡管理">
+      <div class="tabs-nav" role="tablist">
+        <button type="button" class="tab-btn is-active" data-tab-btn="seats">🔢 座號設定</button>
+        <button type="button" class="tab-btn" data-tab-btn="cards">🖼️ 圖卡資料夾</button>
+        <button type="button" class="tab-btn" data-tab-btn="history">📜 中籤紀錄</button>
+      </div>
+
+      <!-- Tab 1: Seats -->
+      <div class="tab-pane is-active" data-tab-pane="seats">
+        <div class="section-card">
+          <h3 class="section-title">快速範圍設定 (1-99 任意數)</h3>
+          <div class="input-row">
+            <label>起 <input type="number" id="inputSeatMin" class="num-input" min="1" max="99" value="1"></label>
+            <label>迄 <input type="number" id="inputSeatMax" class="num-input" min="1" max="99" value="30"></label>
+            <button type="button" id="btnApplyRange" class="btn btn-primary btn-sm">套用範圍</button>
+          </div>
+          <div id="presetChips" class="preset-chips"></div>
+        </div>
+
+        <div class="section-card">
+          <h3 class="section-title">進階自訂座號（支援區間與跳號）</h3>
+          <div class="input-row">
+            <input type="text" id="inputSeatExpr" class="text-input" value="1-30" placeholder="例: 1-30 或 1, 3, 5-12, 28">
+            <button type="button" id="btnApplyExpr" class="btn btn-sm">套用</button>
+          </div>
+          <div class="input-row" style="margin-top:8px">
+            <input type="text" id="inputPresetName" class="text-input" placeholder="常用名單名稱（例：302班）">
+            <button type="button" id="btnSavePreset" class="btn btn-sm">💾 存為預設</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h3 class="section-title">目前參與抽籤座號（點擊可暫時停用/軟刪除）</h3>
+          <div id="seatGrid" class="seat-grid"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Cards -->
+      <div class="tab-pane" data-tab-pane="cards">
+        <div class="section-card">
+          <div id="cardDropZone" class="drop-zone">
+            <div style="font-weight:800;">📂 載入您資料夾內的全部圖卡</div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+              支援 PNG / JPG / WebP / GIF / SVG，載入後離線保存在本機
+            </div>
+            <div class="folder-btns">
+              <button type="button" id="btnPickFolder" class="btn btn-primary btn-sm">📁 選取整個資料夾 (PC/Android)</button>
+              <button type="button" id="btnPickFiles" class="btn btn-accent btn-sm">🖼️ 批次全選圖卡 (iPad/iPhone)</button>
+            </div>
+            <input type="file" id="inputCardFolder" webkitdirectory directory multiple accept="image/*" hidden>
+            <input type="file" id="inputCardFiles" multiple accept="image/*" hidden>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h3 class="section-title">圖卡清單（可個別暫停或軟刪除）</h3>
+          <div id="cardGallery" class="card-gallery"></div>
+        </div>
+      </div>
+
+      <!-- Tab 3: History -->
+      <div class="tab-pane" data-tab-pane="history">
+        <div class="section-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="font-weight:800; font-size:0.9rem;">抽籤歷史紀錄</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="btnExportCsv" class="btn btn-sm">📥 匯出 CSV</button>
+            <button type="button" id="btnClearHistory" class="btn btn-sm btn-danger-outline">🗑️ 軟刪除清空</button>
+          </div>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Winner Modal -->
+  <div id="winnerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="winnerTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="winnerTitle" class="modal-title">🎉 恭喜幸運中籤！</h2>
+        <button type="button" id="btnCloseWinner" class="btn btn-sm">✕</button>
+      </div>
+      <div id="winnerShowcase" class="winner-cards-showcase"></div>
+      <div class="stage-cta-row">
+        <button type="button" id="btnDrawAgainFromModal" class="btn btn-primary">🎯 再抽一次！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Soft Delete Trash Modal -->
+  <div id="trashModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="trashTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="trashTitle" class="modal-title">🗑️ 軟刪除回收桶（隨時可復原）</h2>
+        <button type="button" id="btnCloseTrash" class="btn btn-sm">✕</button>
+      </div>
+      <div id="trashModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Backup & Optional GAS Cloud Modal -->
+  <div id="cloudModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cloudTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="cloudTitle" class="modal-title">☁️ 本機備份與雲端同步 (選用)</h2>
+        <button type="button" id="btnCloseCloud" class="btn btn-sm">✕</button>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title">本機 JSON 備份（跨裝置搬移座號與紀錄）</h3>
+        <div class="input-row">
+          <button type="button" id="btnExportJson" class="btn btn-primary btn-sm">📤 匯出備份檔</button>
+          <button type="button" id="btnImportJson" class="btn btn-sm">📥 匯入備份檔</button>
+          <input type="file" id="inputImportJson" accept=".json,application/json" hidden>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title">Google Apps Script 免費雲端備份（選用・白名單鎖定）</h3>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">
+          單機使用完全不需填寫此區。若需同步至 Google Sheets，PIN 碼僅在 GAS 端比對，絕不儲存於瀏覽器。
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <input type="url" id="inputGasUrl" class="text-input" placeholder="GAS Web App URL (https://script.google.com/macros/s/.../exec)">
+          <input type="text" id="inputSheetId" class="text-input" placeholder="白名單試算表 ID (Spreadsheet ID)">
+          <input type="password" id="inputGasPin" class="text-input" placeholder="管理員 PIN 碼（僅雲端即時比對）">
+          <div class="input-row">
+            <button type="button" id="btnGasPush" class="btn btn-primary btn-sm">⬆️ 備份至試算表</button>
+            <button type="button" id="btnGasPull" class="btn btn-sm">⬇️ 從試算表還原</button>
+          </div>
+          <div id="cloudStatus" style="font-size:0.82rem; color:var(--text-muted);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+/*INLINE_BUNDLED_CARDS*/
+/*INLINE_JS*/
+  </script>
+</body>
+</html>

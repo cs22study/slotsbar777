@@ -1,0 +1,14 @@
+node_modules/
+src/
+tests/
+docs/
+scripts/
+cards/
+index.html
+manifest.json
+sw.js
+icon-*.png
+*.txt
+*.md
+package*.json
+.git/

@@ -1,0 +1,166 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright-core');
+
+const ROOT = path.resolve(__dirname, '../..');
+const INDEX_URL = pathToFileURL(path.join(ROOT, 'index.html')).href;
+const SHOT_DIR = path.join(ROOT, 'docs', 'images');
+
+function findBrowserPath() {
+  const candidates = [
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return p;
+  }
+  throw new Error('Edge or Chrome executable not found');
+}
+
+async function run() {
+  const saveShots = process.argv.includes('--screenshots');
+  if (saveShots && !fs.existsSync(SHOT_DIR)) {
+    fs.mkdirSync(SHOT_DIR, { recursive: true });
+  }
+
+  const browser = await chromium.launch({
+    executablePath: findBrowserPath(),
+    headless: true
+  });
+
+  const errors = [];
+
+  try {
+    // 1. Desktop E2E on file:// standalone index.html
+    const context = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+    const page = await context.newPage();
+    page.on('pageerror', err => errors.push('PAGEERROR: ' + err.message));
+    page.on('console', msg => {
+      if (msg.type() === 'error') errors.push('CONSOLE_ERROR: ' + msg.text());
+    });
+
+    await page.goto(INDEX_URL, { waitUntil: 'load' });
+
+    // Verify zero horizontal overflow
+    const overflowDesktop = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    assert.equal(overflowDesktop, false, 'Desktop should have no horizontal overflow');
+
+    // Verify 1-99 seat range setting
+    await page.fill('#inputSeatMin', '1');
+    await page.fill('#inputSeatMax', '99');
+    await page.click('#btnApplyRange');
+    const pill99 = await page.textContent('#pillSeats');
+    assert.ok(pill99.includes('99 / 99'), 'Expected 99 / 99 seats, got ' + pill99);
+
+    // Reset back to 1-12 for crisp wheel screenshot & fast E2E
+    await page.fill('#inputSeatMin', '1');
+    await page.fill('#inputSeatMax', '12');
+    await page.click('#btnApplyRange');
+
+    if (saveShots) {
+      await page.screenshot({ path: path.join(SHOT_DIR, 'screen_desktop_wheel.png'), fullPage: false });
+    }
+
+    // Soft-delete seat #5 and restore via Trash modal
+    await page.click('.seat-chip:has-text("5")');
+    const trashBadge = await page.textContent('#trashCountBadge');
+    assert.equal(trashBadge.trim(), '1');
+    await page.click('#btnOpenTrash');
+    await page.waitForSelector('#trashModal.is-open');
+    await page.click('#trashModalBody button:has-text("還原")');
+    await page.click('#btnCloseTrash');
+    const pillRestored = await page.textContent('#pillSeats');
+    assert.ok(pillRestored.includes('12 / 12'), 'Seat 5 should be restored');
+
+    // Switch to Wheel & spin
+    await page.click('#btnSpinWheel');
+    await page.waitForSelector('#winnerModal.is-open', { timeout: 9000 });
+    const winnerTextWheel = await page.textContent('#winnerShowcase');
+    assert.ok(winnerTextWheel.includes('號'), 'Wheel winner should show seat number');
+    if (saveShots) {
+      await page.screenshot({ path: path.join(SHOT_DIR, 'screen_winner_modal.png'), fullPage: false });
+    }
+    await page.click('#btnCloseWinner');
+
+    // Switch to Cards target mode & upload extra folder card + test Flip Card mode
+    await page.click('[data-target-mode="cards"]');
+    await page.click('[data-draw-style="card"]');
+    await page.click('[data-tab-btn="cards"]');
+
+    // Upload a real PNG icon file into #inputCardFiles to verify runtime folder/file loading
+    await page.setInputFiles('#inputCardFiles', [path.join(ROOT, 'icon-192.png')]);
+    await page.waitForTimeout(300);
+    const pillCards = await page.textContent('#pillCards');
+    assert.ok(pillCards.includes('9 / 9'), 'Expected 9 cards after uploading custom card, got ' + pillCards);
+
+    if (saveShots) {
+      await page.screenshot({ path: path.join(SHOT_DIR, 'screen_card_flip_mode.png'), fullPage: false });
+    }
+
+    // Flip a card directly!
+    await page.click('.flip-card >> nth=0');
+    await page.waitForSelector('#winnerModal.is-open', { timeout: 5000 });
+    await page.click('#btnCloseWinner');
+
+    // Switch to Combo + Digital mode & Dark Theme
+    await page.click('[data-target-mode="combo"]');
+    await page.click('[data-draw-style="digital"]');
+    await page.click('#btnTheme');
+    await page.click('#btnStartDigital');
+    await page.waitForSelector('#winnerModal.is-open', { timeout: 7000 });
+    await page.click('#btnCloseWinner');
+
+    if (saveShots) {
+      await page.screenshot({ path: path.join(SHOT_DIR, 'screen_digital_dark.png'), fullPage: false });
+    }
+
+    // Switch back to light theme for mobile screenshots
+    await page.click('#btnTheme');
+    await page.click('[data-tab-btn="history"]');
+    const historyCount = await page.locator('#historyList .history-item').count();
+    assert.equal(historyCount, 3, 'Should have 3 draw history records');
+
+    await context.close();
+
+    // 2. iPad Portrait Viewport Check (768x1024)
+    const ipadCtx = await browser.newContext({ viewport: { width: 768, height: 1024 } });
+    const ipadPage = await ipadCtx.newPage();
+    ipadPage.on('pageerror', err => errors.push('IPAD_PAGEERROR: ' + err.message));
+    await ipadPage.goto(INDEX_URL, { waitUntil: 'load' });
+    await ipadPage.waitForTimeout(250);
+    const overflowIpad = await ipadPage.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    assert.equal(overflowIpad, false, 'iPad portrait should have no horizontal overflow');
+    if (saveShots) {
+      await ipadPage.screenshot({ path: path.join(SHOT_DIR, 'screen_ipad_portrait.png'), fullPage: false });
+    }
+    await ipadCtx.close();
+
+    // 3. iPhone Portrait Viewport Check (390x844)
+    const iphoneCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const iphonePage = await iphoneCtx.newPage();
+    iphonePage.on('pageerror', err => errors.push('IPHONE_PAGEERROR: ' + err.message));
+    await iphonePage.goto(INDEX_URL, { waitUntil: 'load' });
+    await iphonePage.waitForTimeout(250);
+    const overflowIphone = await iphonePage.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    assert.equal(overflowIphone, false, 'iPhone portrait should have no horizontal overflow');
+    if (saveShots) {
+      await iphonePage.screenshot({ path: path.join(SHOT_DIR, 'screen_iphone_portrait.png'), fullPage: false });
+    }
+    await iphoneCtx.close();
+
+    assert.equal(errors.length, 0, 'Console/Page errors occurred:\n' + errors.join('\n'));
+    console.log('ALL E2E TESTS PASSED (Desktop file://, iPad 768x1024, iPhone 390x844, Wheel, Card Flip, Digital Slot, Soft-Delete/Restore, Folder Upload)');
+  } finally {
+    await browser.close();
+  }
+}
+
+run().catch(err => {
+  console.error('E2E FAILED:', err);
+  process.exit(1);
+});

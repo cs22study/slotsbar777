@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#4f46e5">
-  <title>抽牌選號器_網頁轉盤看手氣lucky</title>
+  <title>魔法驚喜抽抽樂｜趣味拉吧＆幸運轉盤</title>
   <!--PWA_LINKS-->
   <style>
 /*INLINE_CSS*/
@@ -17,86 +17,44 @@
 
   <header class="app-header">
     <div class="brand">
-      <div class="brand-logo" aria-hidden="true">🎯</div>
+      <div class="brand-logo" aria-hidden="true">🎪</div>
       <div>
-        <h1 class="brand-title">抽牌選號器 Lucky</h1>
-        <div class="brand-sub">單機離線可用｜支援 iPad・iPhone・Android・電腦</div>
+        <h1 class="brand-title">魔法驚喜抽抽樂</h1>
+        <div class="brand-sub">趣味拉吧・幸運轉盤・翻牌選號｜離線跨裝置通用</div>
       </div>
     </div>
     <div class="header-actions">
-      <button type="button" id="btnUndo" class="btn btn-sm" disabled>↩️ 復原</button>
-      <button type="button" id="btnOpenTrash" class="btn btn-sm">
-        🗑️ 回收桶 <span id="trashCountBadge" class="badge-count" style="display:none">0</span>
-      </button>
       <button type="button" id="btnSound" class="btn btn-sm">🔊 音效開</button>
-      <button type="button" id="btnTheme" class="btn btn-sm">🌙 深色</button>
-      <button type="button" id="btnCloudBackup" class="btn btn-sm">☁️ 備份/同步</button>
+      <button type="button" id="btnResetPool" class="btn btn-sm">🔄 重置</button>
+      <button type="button" id="btnOpenSettings" class="btn btn-primary btn-sm">
+        ⚙️ 進階設定 <span id="trashCountBadge" class="badge-count" style="display:none">0</span>
+      </button>
     </div>
   </header>
 
-  <main class="app-main">
-    <!-- Left Column: Draw Stage -->
-    <section class="panel" aria-label="抽籤主舞台">
-      <div class="mode-bar">
-        <div class="segmented-row">
-          <span class="segmented-label">抽取對象</span>
-          <div class="segmented-group" role="group" aria-label="抽取對象選擇">
-            <button type="button" class="seg-btn is-active" data-target-mode="cards">🖼️ 資料夾圖卡</button>
-            <button type="button" class="seg-btn" data-target-mode="seats">🔢 座號 (1-99)</button>
-            <button type="button" class="seg-btn" data-target-mode="combo">✨ 雙重配對</button>
-          </div>
-        </div>
-        <div class="segmented-row">
-          <span class="segmented-label">抽牌樣式</span>
-          <div class="segmented-group" role="group" aria-label="抽牌樣式選擇">
-            <button type="button" class="seg-btn is-active" data-draw-style="slot">🎰 777水果拉吧</button>
-            <button type="button" class="seg-btn" data-draw-style="wheel">🎡 幸運轉盤</button>
-            <button type="button" class="seg-btn" data-draw-style="card">🃏 翻牌抽卡</button>
-            <button type="button" class="seg-btn" data-draw-style="digital">⚡ 數位滾輪</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="stage-toolbar">
+  <main class="app-main is-focused-home">
+    <!-- Clean, Focused Center Draw Stage -->
+    <section class="panel stage-hero-panel" aria-label="抽籤主舞台">
+      <div class="home-status-strip">
         <div class="pool-pills">
+          <span id="pillModeSummary" class="pill">目前模式：趣味拉吧 ・ 圖卡</span>
           <span id="pillSeats" class="pill">座號待抽 30 / 30</span>
-          <span id="pillCards" class="pill">圖卡待抽 8 / 8</span>
-        </div>
-        <div class="stage-options">
-          <label class="toggle-label">
-            <input type="checkbox" id="chkAllowRepeat"> 可重複抽
-          </label>
-          <select id="selDrawCount" class="select-inline" aria-label="一次抽取數量">
-            <option value="1">一次 1 個</option>
-            <option value="2">一次 2 個</option>
-            <option value="3">一次 3 個</option>
-            <option value="5">一次 5 個</option>
-          </select>
-          <select id="selWinnerSec" class="select-inline" aria-label="中獎圖卡放大展示秒數">
-            <option value="5">放大 5 秒</option>
-            <option value="2">放大 2 秒</option>
-            <option value="3">放大 3 秒</option>
-            <option value="8">放大 8 秒</option>
-            <option value="10">放大 10 秒</option>
-            <option value="15">放大 15 秒</option>
-            <option value="0">手動關閉</option>
-          </select>
-          <button type="button" id="btnResetPool" class="btn btn-sm">🔄 重置已抽池</button>
+          <span id="pillCards" class="pill">圖卡待抽 20 / 20</span>
         </div>
       </div>
 
-      <!-- 777 Fruit Slot Machine View (Default Landing Page) -->
+      <!-- Slot Machine View (Default Landing Page) -->
       <div id="stageSlot" class="stage-viewport">
-        <div class="slot-layout-bar" role="group" aria-label="拉吧並列水果數量">
-          <span class="slot-layout-label">並列呈現：</span>
-          <button type="button" class="seg-btn" data-slot-layout="1">1 種</button>
-          <button type="button" class="seg-btn" data-slot-layout="2">2 種並列</button>
-          <button type="button" class="seg-btn is-active" data-slot-layout="3">3 種並列</button>
-          <button type="button" class="seg-btn" data-slot-layout="777">777三連線</button>
+        <div class="slot-layout-bar" role="group" aria-label="拉吧並列格數">
+          <span class="slot-layout-label">抽籤格數：</span>
+          <button type="button" class="seg-btn" data-slot-layout="1">1 格</button>
+          <button type="button" class="seg-btn" data-slot-layout="2">2 格並列</button>
+          <button type="button" class="seg-btn is-active" data-slot-layout="3">3 格並列</button>
+          <button type="button" class="seg-btn" data-slot-layout="triple">三連驚喜</button>
         </div>
         <div id="slotStageBox" style="width:100%; display:flex; justify-content:center;"></div>
         <div class="stage-cta-row">
-          <button type="button" id="btnStartSlot" data-draw-trigger class="btn btn-accent btn-lg">🎰 拉下啟動 777！</button>
+          <button type="button" id="btnStartSlot" data-draw-trigger class="btn btn-accent btn-lg">🎪 拉一下抽驚喜！</button>
         </div>
       </div>
 
@@ -107,7 +65,7 @@
           <canvas id="wheelCanvas" width="380" height="380" aria-label="幸運大轉盤"></canvas>
         </div>
         <div class="stage-cta-row">
-          <button type="button" id="btnSpinWheel" data-draw-trigger class="btn btn-primary btn-lg">🎯 轉動看手氣！</button>
+          <button type="button" id="btnSpinWheel" data-draw-trigger class="btn btn-primary btn-lg">🎡 轉動看手氣！</button>
         </div>
       </div>
 
@@ -128,16 +86,100 @@
         </div>
       </div>
     </section>
+  </main>
 
-    <!-- Right Column: Configuration & History -->
-    <aside class="panel" aria-label="座號與圖卡管理">
-      <div class="tabs-nav" role="tablist">
-        <button type="button" class="tab-btn is-active" data-tab-btn="cards">🖼️ 圖卡資料夾</button>
-        <button type="button" class="tab-btn" data-tab-btn="seats">🔢 座號設定</button>
-        <button type="button" class="tab-btn" data-tab-btn="history">📜 中籤紀錄</button>
+  <!-- Advanced Settings & Management Modal -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card settings-modal-card">
+      <div class="modal-head">
+        <h2 id="settingsModalTitle" class="modal-title">⚙️ 進階設定與管理中心</h2>
+        <button type="button" id="btnCloseSettings" class="btn btn-sm">✕ 關閉</button>
       </div>
 
-      <!-- Tab 1: Seats -->
+      <div class="tabs-nav settings-tabs-nav" role="tablist">
+        <button type="button" class="tab-btn is-active" data-tab-btn="mode">🎛️ 模式與參數</button>
+        <button type="button" class="tab-btn" data-tab-btn="cards">🖼️ 圖卡資料夾</button>
+        <button type="button" class="tab-btn" data-tab-btn="seats">🔢 座號 (1-99)</button>
+        <button type="button" class="tab-btn" data-tab-btn="history">📜 紀錄與復原</button>
+      </div>
+
+      <!-- Tab 1: Mode & Options -->
+      <div class="tab-pane is-active" data-tab-pane="mode">
+        <div class="section-card">
+          <h3 class="section-title">抽取對象</h3>
+          <div class="segmented-group" role="group" aria-label="抽取對象選擇">
+            <button type="button" class="seg-btn is-active" data-target-mode="cards">🖼️ 資料夾圖卡</button>
+            <button type="button" class="seg-btn" data-target-mode="seats">🔢 座號 (1-99)</button>
+            <button type="button" class="seg-btn" data-target-mode="combo">✨ 雙重配對</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h3 class="section-title">抽牌樣式</h3>
+          <div class="segmented-group" role="group" aria-label="抽牌樣式選擇">
+            <button type="button" class="seg-btn is-active" data-draw-style="slot">🎪 趣味拉吧</button>
+            <button type="button" class="seg-btn" data-draw-style="wheel">🎡 幸運轉盤</button>
+            <button type="button" class="seg-btn" data-draw-style="card">🃏 翻牌抽卡</button>
+            <button type="button" class="seg-btn" data-draw-style="digital">⚡ 數位滾輪</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h3 class="section-title">抽籤規則與顯示設定</h3>
+          <div class="stage-options">
+            <label class="toggle-label">
+              <input type="checkbox" id="chkAllowRepeat"> 允許重複抽中
+            </label>
+            <label class="toggle-label">
+              一次抽出：
+              <select id="selDrawCount" class="select-inline" aria-label="一次抽取數量">
+                <option value="1">1 個</option>
+                <option value="2">2 個</option>
+                <option value="3">3 個</option>
+                <option value="5">5 個</option>
+              </select>
+            </label>
+            <label class="toggle-label">
+              中籤放大展示：
+              <select id="selWinnerSec" class="select-inline" aria-label="中籤圖卡放大展示秒數">
+                <option value="5">放大 5 秒</option>
+                <option value="2">放大 2 秒</option>
+                <option value="3">放大 3 秒</option>
+                <option value="8">放大 8 秒</option>
+                <option value="10">放大 10 秒</option>
+                <option value="15">放大 15 秒</option>
+                <option value="0">手動關閉</option>
+              </select>
+            </label>
+            <button type="button" id="btnTheme" class="btn btn-sm">🌙 深色主題</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Cards -->
+      <div class="tab-pane" data-tab-pane="cards">
+        <div class="section-card">
+          <div id="cardDropZone" class="drop-zone">
+            <div style="font-weight:800;">📂 載入您資料夾內的全部圖卡</div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+              支援 PNG / JPG / WebP / GIF / SVG，載入後離線保存在本機
+            </div>
+            <div class="folder-btns">
+              <button type="button" id="btnPickFolder" class="btn btn-primary btn-sm">📁 選取整個資料夾 (PC/Android)</button>
+              <button type="button" id="btnPickFiles" class="btn btn-accent btn-sm">🖼️ 批次全選圖卡 (iPad/iPhone)</button>
+            </div>
+            <input type="file" id="inputCardFolder" webkitdirectory directory multiple accept="image/*" hidden>
+            <input type="file" id="inputCardFiles" multiple accept="image/*" hidden>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h3 class="section-title">圖卡清單（可個別暫停或軟刪除）</h3>
+          <div id="cardGallery" class="card-gallery"></div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Seats -->
       <div class="tab-pane" data-tab-pane="seats">
         <div class="section-card">
           <h3 class="section-title">快速範圍設定 (1-99 任意數)</h3>
@@ -167,33 +209,14 @@
         </div>
       </div>
 
-      <!-- Tab 2: Cards -->
-      <div class="tab-pane is-active" data-tab-pane="cards">
-        <div class="section-card">
-          <div id="cardDropZone" class="drop-zone">
-            <div style="font-weight:800;">📂 載入您資料夾內的全部圖卡</div>
-            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
-              支援 PNG / JPG / WebP / GIF / SVG，載入後離線保存在本機
-            </div>
-            <div class="folder-btns">
-              <button type="button" id="btnPickFolder" class="btn btn-primary btn-sm">📁 選取整個資料夾 (PC/Android)</button>
-              <button type="button" id="btnPickFiles" class="btn btn-accent btn-sm">🖼️ 批次全選圖卡 (iPad/iPhone)</button>
-            </div>
-            <input type="file" id="inputCardFolder" webkitdirectory directory multiple accept="image/*" hidden>
-            <input type="file" id="inputCardFiles" multiple accept="image/*" hidden>
-          </div>
-        </div>
-
-        <div class="section-card">
-          <h3 class="section-title">圖卡清單（可個別暫停或軟刪除）</h3>
-          <div id="cardGallery" class="card-gallery"></div>
-        </div>
-      </div>
-
-      <!-- Tab 3: History -->
+      <!-- Tab 4: History, Recovery & Backup -->
       <div class="tab-pane" data-tab-pane="history">
         <div class="section-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <span style="font-weight:800; font-size:0.9rem;">抽籤歷史紀錄</span>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" id="btnUndo" class="btn btn-sm" disabled>↩️ 復原上一步</button>
+            <button type="button" id="btnOpenTrash" class="btn btn-sm">🗑️ 軟刪除回收桶</button>
+            <button type="button" id="btnCloudBackup" class="btn btn-sm">☁️ JSON 備份/雲端</button>
+          </div>
           <div style="display:flex; gap:6px;">
             <button type="button" id="btnExportCsv" class="btn btn-sm">📥 匯出 CSV</button>
             <button type="button" id="btnClearHistory" class="btn btn-sm btn-danger-outline">🗑️ 軟刪除清空</button>
@@ -201,14 +224,14 @@
         </div>
         <div id="historyList" class="history-list"></div>
       </div>
-    </aside>
-  </main>
+    </div>
+  </div>
 
   <!-- Winner Modal -->
   <div id="winnerModal" class="modal-backdrop modal-spotlight-backdrop" role="dialog" aria-modal="true" aria-labelledby="winnerTitle">
     <div class="modal-card winner-modal-card">
       <div class="modal-head">
-        <h2 id="winnerTitle" class="modal-title">🎉 恭喜幸運中籤！</h2>
+        <h2 id="winnerTitle" class="modal-title">🌈 恭喜幸運中籤！</h2>
         <button type="button" id="btnCloseWinner" class="btn btn-sm">✕</button>
       </div>
       <div id="winnerCountdownWrap" class="winner-countdown-wrap" style="display:none">
@@ -219,7 +242,7 @@
       </div>
       <div id="winnerShowcase" class="winner-cards-showcase"></div>
       <div class="stage-cta-row">
-        <button type="button" id="btnDrawAgainFromModal" class="btn btn-primary">🎯 再抽一次！</button>
+        <button type="button" id="btnDrawAgainFromModal" class="btn btn-primary">🎪 再抽一次！</button>
       </div>
     </div>
   </div>

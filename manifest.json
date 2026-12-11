@@ -1,7 +1,7 @@
 {
-  "name": "抽牌選號器_網頁轉盤看手氣lucky",
-  "short_name": "抽牌選號Lucky",
-  "description": "跨平台單機離線座號 (1-99) 與資料夾圖卡抽籤轉盤工具",
+  "name": "魔法驚喜抽抽樂｜趣味拉吧＆幸運轉盤",
+  "short_name": "魔法抽抽樂",
+  "description": "跨平台單機離線教育用圖卡與座號 (1-99) 趣味拉吧與抽籤轉盤工具",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f4f6fb",

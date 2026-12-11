@@ -9,7 +9,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (Security, Random) {
   'use strict';
 
-  const STORAGE_KEY = 'lucky_picker_state_v2';
+  const STORAGE_KEY = 'lucky_picker_state_v3';
   const MAX_HISTORY = 300;
   const MAX_UNDO = 30;
 
@@ -20,7 +20,7 @@
       settings: {
         targetMode: 'cards',   // 'seats' | 'cards' | 'combo'
         drawStyle: 'slot',     // 'slot' | 'wheel' | 'card' | 'digital'
-        slotLayout: '3',       // '1' | '2' | '3' | '777'
+        slotLayout: '3',       // '1' | '2' | '3' | 'triple'
         winnerDisplaySec: 5,   // 0 (manual) | 2 | 3 | 5 | 8 | 10 | 15
         allowRepeat: false,
         drawCount: 3,
@@ -479,7 +479,8 @@
       pushUndo('匯入備份檔');
       const def = createDefaultState(bundledCards);
       state = Object.assign({}, def, parsed.state);
-      state.settings = Object.assign({}, def.settings, parsed.state.settings || {});
+      const a = state.settings;
+      if (a.slotLayout === '777') a.slotLayout = 'triple';
       save();
       notify();
       return true;

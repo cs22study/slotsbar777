@@ -46,7 +46,7 @@ const WORKFLOW_HTML = `<!DOCTYPE html>
 </head>
 <body>
   <div class="banner">
-    <h1>🎯 抽牌選號器 Lucky — 簡要操作流程圖</h1>
+    <h1>🎪 魔法驚喜抽抽樂 — 簡要操作流程圖</h1>
     <p>單一 index.html 離線可執行 ｜ 支援 Apple iPad / iPhone、Android 平板手機與電腦網頁</p>
   </div>
   <div class="flow">
@@ -59,27 +59,27 @@ const WORKFLOW_HTML = `<!DOCTYPE html>
     </div>
     <div class="arrow">➜</div>
     <div class="step s2">
-      <div class="badge">STEP 2 準備抽籤池</div>
-      <div class="icon">🍎</div>
-      <div class="title">20組水果圖卡與座號</div>
-      <div class="desc">內建 <b>20 組雙語水果圖卡</b>（含英文單字與中文名），亦可匯入資料夾圖卡或設定 <b>1–99 座號</b>。</div>
-      <div class="tags"><span class="tag">20組水果卡</span><span class="tag">資料夾圖卡</span><span class="tag">座號 1-99</span></div>
+      <div class="badge">STEP 2 設定與圖卡</div>
+      <div class="icon">⚙️</div>
+      <div class="title">進階設定與圖卡座號</div>
+      <div class="desc">首頁保持簡潔；點右上「<b>⚙️ 進階設定</b>」可匯入資料夾圖卡（內建 20 組雙語範例卡）或設定 <b>1–99 座號</b>。</div>
+      <div class="tags"><span class="tag">資料夾圖卡</span><span class="tag">座號 1-99</span><span class="tag">雙重配對</span></div>
     </div>
     <div class="arrow">➜</div>
     <div class="step s3">
-      <div class="badge">STEP 3 選擇抽牌樣式</div>
-      <div class="icon">🎰</div>
-      <div class="title">777 拉吧與三大樣式</div>
-      <div class="desc">預設啟動 <b>777 水果盤拉吧</b>（可拉右側紅球拉桿），並支援轉盤、3D 翻牌、數位滾輪與雙重配對。</div>
-      <div class="tags"><span class="tag">🎰 777水果拉吧</span><span class="tag">🎡 幸運轉盤</span><span class="tag">🃏 翻牌 / ⚡ 數位</span></div>
+      <div class="badge">STEP 3 啟動趣味拉吧</div>
+      <div class="icon">🎪</div>
+      <div class="title">5 秒慢→快→慢抽籤</div>
+      <div class="desc">支援 <b>1 格 / 2 格 / 3 格 / 三連驚喜</b>；轉動由慢加速再緩慢停定，並可切換轉盤、翻牌與數位滾輪。</div>
+      <div class="tags"><span class="tag">🎪 趣味拉吧</span><span class="tag">🎡 幸運轉盤</span><span class="tag">🃏 翻牌 / ⚡ 數位</span></div>
     </div>
     <div class="arrow">➜</div>
     <div class="step s4">
-      <div class="badge">STEP 4 揭曉與復原</div>
-      <div class="icon">🏆</div>
-      <div class="title">紀錄、匯出與防呆復原</div>
-      <div class="desc">動畫揭曉幸運兒並自動寫入紀錄，支援 <b>CSV 匯出</b>、<b>軟刪除回收桶還原</b> 與 <b>↩️ 一步復原</b>。</div>
-      <div class="tags"><span class="tag">軟刪除回收桶</span><span class="tag">CSV/JSON 匯出</span><span class="tag">GAS 選用同步</span></div>
+      <div class="badge">STEP 4 七彩框揭曉</div>
+      <div class="icon">🌈</div>
+      <div class="title">七彩框放大展示＆復原</div>
+      <div class="desc">中籤圖卡以<b>七彩框</b>標示並放大展示（預設 5 秒可調整），支援 <b>CSV 匯出</b>與<b>軟刪除回收桶還原</b>。</div>
+      <div class="tags"><span class="tag">七彩中籤框</span><span class="tag">軟刪除回收桶</span><span class="tag">CSV/JSON 匯出</span></div>
     </div>
   </div>
   <div class="footer">

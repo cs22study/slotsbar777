@@ -135,7 +135,7 @@
     const theme = store.getState().settings.theme;
     document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
     const btn = $('btnTheme');
-    if (btn) btn.textContent = theme === 'dark' ? '☀️ 亮色' : '🌙 深色';
+    if (btn) btn.textContent = theme === 'dark' ? '☀️ 亮色主題' : '🌙 深色主題';
   }
 
   function renderHeader() {
@@ -165,15 +165,6 @@
     document.querySelectorAll('[data-draw-style]').forEach(btn => {
       btn.classList.toggle('is-active', btn.dataset.drawStyle === s.settings.drawStyle);
     });
-    document.querySelectorAll('[data-slot-layout]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (isAnimating) return;
-        const layout = btn.dataset.slotLayout;
-        const count = layout === '2' ? 2 : layout === '3' ? 3 : 1;
-        if (slotCtrl) slotCtrl.markReset();
-        store.updateSettings({ slotLayout: layout, drawCount: count });
-      });
-    });
 
     const chkRepeat = $('chkAllowRepeat');
     if (chkRepeat) chkRepeat.checked = !!s.settings.allowRepeat;
@@ -190,6 +181,12 @@
     const availCards = store.getAvailableCards().length;
     const totalCards = store.getActiveCards().length;
 
+    const pillMode = $('pillModeSummary');
+    if (pillMode) {
+      const styleMap = { slot: '🎪 趣味拉吧', wheel: '🎡 幸運轉盤', card: '🃏 翻牌抽卡', digital: '⚡ 數位滾輪' };
+      const targetMap = { cards: '圖卡', seats: '座號', combo: '雙重配對' };
+      pillMode.textContent = (styleMap[s.settings.drawStyle] || '趣味拉吧') + ' ・ ' + (targetMap[s.settings.targetMode] || '圖卡');
+    }
     const pillSeats = $('pillSeats');
     const pillCards = $('pillCards');
     if (pillSeats) pillSeats.textContent = '座號待抽 ' + availSeats + ' / ' + totalSeats;
@@ -343,7 +340,7 @@
       return;
     }
 
-    const styleNames = { slot: '🎰 777拉吧', wheel: '🎡 轉盤', card: '🃏 抽牌', digital: '⚡ 數位' };
+    const styleNames = { slot: '🎪 趣味拉吧', wheel: '🎡 轉盤', card: '🃏 抽牌', digital: '⚡ 數位' };
     for (const h of s.history.active) {
       const row = document.createElement('div');
       row.className = 'history-item';
@@ -496,7 +493,7 @@
 
     for (let i = 0; i < maxLen; i++) {
       const box = document.createElement('div');
-      box.className = 'winner-box';
+      box.className = 'winner-box is-rainbow-winner';
       if (seats[i] !== undefined) {
         const sEl = document.createElement('div');
         sEl.className = 'winner-seat-num';
@@ -861,6 +858,23 @@
   }
 
   function bindEvents() {
+    document.querySelectorAll('[data-slot-layout]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (isAnimating) return;
+        const layout = btn.dataset.slotLayout;
+        const count = layout === '2' ? 2 : layout === '3' ? 3 : 1;
+        if (slotCtrl) slotCtrl.markReset();
+        store.updateSettings({ slotLayout: layout, drawCount: count });
+      });
+    });
+
+    $('btnOpenSettings').addEventListener('click', () => {
+      $('settingsModal').classList.add('is-open');
+    });
+    $('btnCloseSettings').addEventListener('click', () => {
+      $('settingsModal').classList.remove('is-open');
+    });
+
     document.querySelectorAll('[data-target-mode]').forEach(btn => {
       btn.addEventListener('click', () => {
         if (isAnimating) return;
@@ -885,7 +899,7 @@
       const cnt = parseInt(e.target.value, 10) || 1;
       const patch = { drawCount: cnt };
       if (store.getState().settings.drawStyle === 'slot') {
-        if (cnt === 1 && store.getState().settings.slotLayout !== '777') patch.slotLayout = '1';
+        if (cnt === 1 && store.getState().settings.slotLayout !== 'triple') patch.slotLayout = '1';
         else if (cnt === 2) patch.slotLayout = '2';
         else if (cnt >= 3) patch.slotLayout = '3';
         if (slotCtrl) slotCtrl.markReset();

@@ -84,11 +84,32 @@ test('combo mode draws both seat and card simultaneously', () => {
   assert.equal(res.pickedCards.length, 2);
 });
 
-test('standalone index.html exists and contains zero external script/stylesheet URLs', () => {
+test('slot easing curve starts slow, accelerates in middle, and glides slowly to stop', () => {
+  const SlotUI = require('../../src/js/slot.js');
+  const ease = SlotUI.easeSlowFastSlow;
+  assert.equal(ease(0), 0);
+  assert.equal(ease(1), 1);
+
+  const startSpeed = (ease(0.1) - ease(0)) / 0.1;
+  const midSpeed = (ease(0.4) - ease(0.25)) / 0.15;
+  const endSpeed = (ease(1.0) - ease(0.85)) / 0.15;
+
+  assert.ok(midSpeed > startSpeed * 2, 'Middle should be significantly faster than slow start');
+  assert.ok(midSpeed > endSpeed * 4, 'End tail should glide slowly compared to middle');
+});
+
+test('standalone index.html exists and contains zero external script/stylesheet URLs or forbidden words', () => {
   const htmlPath = path.resolve(__dirname, '../../index.html');
   assert.equal(fs.existsSync(htmlPath), true);
   const html = fs.readFileSync(htmlPath, 'utf8');
   assert.ok(html.includes('window.__BUNDLED_CARDS__'));
   assert.equal(/<script[^>]+src=["']https?:/i.test(html), false);
   assert.equal(/<link[^>]+href=["']https?:/i.test(html), false);
+
+  const uiOnly = html
+    .replace(/window\.__BUNDLED_CARDS__\s*=\s*\[[\s\S]*?\];/, '')
+    .replace(/data:image\/[^"']+/g, '')
+    .replace(/if\s*\(a\.slotLayout\s*===\s*'777'\)/g, '');
+  assert.equal(/777/.test(uiOnly), false, 'UI must not contain 777');
+  assert.equal(/水果/.test(uiOnly), false, 'UI must not contain 水果');
 });

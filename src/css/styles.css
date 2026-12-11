@@ -199,6 +199,30 @@ button, input, select {
   align-items: start;
 }
 
+.app-main.is-focused-home {
+  max-width: 760px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stage-hero-panel {
+  width: 100%;
+}
+
+.home-status-strip {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.settings-modal-card {
+  max-width: 760px;
+  max-height: 90vh;
+}
+
+.tabs-nav.settings-tabs-nav {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -539,7 +563,7 @@ button, input, select {
   color: #cbd5e1;
 }
 
-/* 777 Fruit Slot Machine Stage */
+/* Slot Machine Stage */
 .slot-layout-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1097,6 +1121,47 @@ button, input, select {
   text-align: center;
 }
 
+/* Seven-Color Rainbow Frame (七彩框) for Winning Cards */
+@keyframes rainbowShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.slot-reel-window.is-winner-rainbow {
+  border: 4px solid transparent;
+  background:
+    linear-gradient(180deg, #cbd5e1 0%, #ffffff 24%, #ffffff 76%, #cbd5e1 100%) padding-box,
+    linear-gradient(120deg, #ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff3b30) border-box;
+  background-size: 100% 100%, 300% 300%;
+  animation: rainbowShift 2.2s linear infinite;
+  box-shadow: 0 0 18px rgba(255, 204, 0, 0.75), 0 0 28px rgba(175, 82, 222, 0.45);
+}
+
+.slot-cell.is-winner-cell-rainbow {
+  position: relative;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 3px #ff9500, inset 0 0 14px rgba(56, 189, 248, 0.45);
+  background: linear-gradient(135deg, rgba(255, 59, 48, 0.08), rgba(255, 204, 0, 0.12), rgba(52, 199, 89, 0.1), rgba(0, 122, 255, 0.1), rgba(175, 82, 222, 0.12));
+}
+
+.winner-box.is-rainbow-winner {
+  border: 5px solid transparent;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(120deg, #ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff3b30) border-box;
+  background-size: 100% 100%, 300% 300%;
+  animation: rainbowShift 2s linear infinite;
+  box-shadow: 0 10px 28px rgba(79, 70, 229, 0.25), 0 0 24px rgba(255, 149, 0, 0.35);
+}
+
+[data-theme="dark"] .winner-box.is-rainbow-winner {
+  background:
+    linear-gradient(#131c31, #131c31) padding-box,
+    linear-gradient(120deg, #ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff3b30) border-box;
+  background-size: 100% 100%, 300% 300%;
+}
+
 .winner-seat-num {
   font-size: 2.3rem;
   font-weight: 900;
@@ -1249,6 +1314,9 @@ button, input, select {
   .tab-btn {
     font-size: 0.8rem;
     padding: 4px 2px;
+  }
+  .tabs-nav.settings-tabs-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .btn-lg {
     width: 100%;

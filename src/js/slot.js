@@ -8,6 +8,37 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (Security) {
   'use strict';
 
+  // Precompute normalized monotonic Slow -> Fast -> Slow curve table
+  // Velocity profile: v(u) = u^1.15 * (1 - u)^2.45 (slow start, fast middle ~32%, long slow glide stop)
+  const CURVE_SAMPLES = 256;
+  const CURVE_LUT = (function buildCurveLut() {
+    const lut = new Float64Array(CURVE_SAMPLES + 1);
+    let acc = 0;
+    lut[0] = 0;
+    for (let i = 1; i <= CURVE_SAMPLES; i++) {
+      const u = (i - 0.5) / CURVE_SAMPLES;
+      const v = Math.pow(u, 1.15) * Math.pow(1 - u, 2.45);
+      acc += v;
+      lut[i] = acc;
+    }
+    for (let i = 0; i <= CURVE_SAMPLES; i++) {
+      lut[i] = lut[i] / acc;
+    }
+    lut[CURVE_SAMPLES] = 1;
+    return lut;
+  })();
+
+  function easeSlowFastSlow(t) {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    const pos = t * CURVE_SAMPLES;
+    const idx = Math.floor(pos);
+    const frac = pos - idx;
+    const a = CURVE_LUT[idx];
+    const b = CURVE_LUT[Math.min(CURVE_SAMPLES, idx + 1)];
+    return a + (b - a) * frac;
+  }
+
   function createSlotController(container, options) {
     const opts = options || {};
     let isSpinning = false;
@@ -16,6 +47,7 @@
     let statusBanner = null;
     let machineEl = null;
     let reelsRowEl = null;
+    let reelWinEls = [];
     let reelTrackEls = [];
     let currentReelCount = 3;
     let hasLandedResult = false;
@@ -23,7 +55,7 @@
     function getReelCountForLayout(layout) {
       if (layout === '1') return 1;
       if (layout === '2') return 2;
-      return 3; // '3' or '777'
+      return 3; // '3' or 'triple'
     }
 
     function makeCell(item) {
@@ -34,12 +66,12 @@
         const img = document.createElement('img');
         img.className = 'slot-cell-img';
         img.src = item.dataUrl;
-        img.alt = Security.sanitizeLabel(item.label || '水果圖卡', 40);
+        img.alt = Security.sanitizeLabel(item.label || '圖卡', 40);
         cell.appendChild(img);
       } else {
         const numBadge = document.createElement('div');
         numBadge.className = 'slot-cell-num';
-        numBadge.textContent = item ? (item.shortLabel || item.label || '777') : '777';
+        numBadge.textContent = item ? (item.shortLabel || item.label || '★') : '★';
         cell.appendChild(numBadge);
       }
 
@@ -58,10 +90,11 @@
       return (typeof window !== 'undefined' && window.innerWidth <= 520) ? 92 : 118;
     }
 
-    function buildMachine(previewPool, layout, preserveDisplay) {
+    function buildMachine(previewPool, layout) {
       const reelCount = getReelCountForLayout(layout);
       currentReelCount = reelCount;
       container.textContent = '';
+      reelWinEls = [];
       reelTrackEls = [];
 
       const stage = document.createElement('div');
@@ -75,9 +108,9 @@
       marquee.className = 'slot-marquee';
       const title = document.createElement('div');
       title.className = 'slot-marquee-title';
-      title.textContent = layout === '777'
-        ? '★ 777 LUCKY 三連線水果拉吧 ★'
-        : ('★ 777 LUCKY 水果拉吧（' + reelCount + ' 種並列）★');
+      title.textContent = layout === 'triple'
+        ? '★ 魔法驚喜抽抽樂・三連驚喜 ★'
+        : ('★ 魔法驚喜抽抽樂（' + reelCount + ' 格抽籤）★');
       marquee.appendChild(title);
 
       const bulbs = document.createElement('div');
@@ -112,7 +145,7 @@
 
       const samples = Array.isArray(previewPool) && previewPool.length > 0
         ? previewPool
-        : [{ label: '777', shortLabel: '777' }];
+        : [{ label: '準備中', shortLabel: '★' }];
 
       for (let r = 0; r < reelCount; r++) {
         const reelWin = document.createElement('div');
@@ -121,18 +154,12 @@
         const track = document.createElement('div');
         track.className = 'slot-reel-track';
 
-        if (preserveDisplay && preserveDisplay[r]) {
-          track.appendChild(makeCell(preserveDisplay[r].above));
-          track.appendChild(makeCell(preserveDisplay[r].center));
-          track.appendChild(makeCell(preserveDisplay[r].below));
-        } else {
-          for (let row = 0; row < 3; row++) {
-            const item = samples[(r * 3 + row) % samples.length];
-            track.appendChild(makeCell(item));
-          }
+        for (let row = 0; row < 3; row++) {
+          const item = samples[(r * 3 + row) % samples.length];
+          track.appendChild(makeCell(item));
         }
-        // Row index 1 (center cell) aligns with payline when translated -1 * cellH
         track.style.transform = 'translateY(calc(-1 * var(--slot-cell-h, 118px)))';
+        reelWinEls.push(reelWin);
         reelTrackEls.push(track);
         reelWin.appendChild(track);
         reelsRowEl.appendChild(reelWin);
@@ -144,8 +171,8 @@
       statusBanner = document.createElement('div');
       statusBanner.className = 'slot-status-bar';
       statusBanner.textContent = previewPool && previewPool.length > 0
-        ? '拉下右側紅色拉桿或點下方按鈕，開始水果拉吧！'
-        : '請先設定座號或匯入圖卡！';
+        ? '拉下右側紅球拉桿或點下方按鈕，開始抽籤！'
+        : '請先到「進階設定」設定座號或匯入圖卡！';
       cabinet.appendChild(statusBanner);
 
       const leverMount = document.createElement('div');
@@ -154,7 +181,7 @@
       leverBtn = document.createElement('button');
       leverBtn.type = 'button';
       leverBtn.className = 'slot-lever-btn';
-      leverBtn.setAttribute('aria-label', '拉下 777 水果盤拉桿開始抽籤');
+      leverBtn.setAttribute('aria-label', '拉下歡樂拉吧拉桿開始抽籤');
       leverBtn.title = '點擊拉下紅球拉桿啟動！';
 
       const arm = document.createElement('div');
@@ -195,13 +222,6 @@
       hasLandedResult = false;
     }
 
-    /**
-     * Smooth deceleration curve with an extended slow-glide tail before stopping.
-     */
-    function easeOutSmoothGlide(t) {
-      return 1 - Math.pow(1 - t, 4.5);
-    }
-
     function spin(pool, targetItems, layout, callbacks) {
       if (isSpinning) return;
       const cb = callbacks || {};
@@ -221,32 +241,38 @@
         }, 420);
       }
       if (machineEl) machineEl.classList.add('is-spinning');
-      if (statusBanner) statusBanner.textContent = '🎰 滾輪滑動中… 即將緩慢鎖定結果！';
+      if (statusBanner) statusBanner.textContent = '✨ 慢慢啟動 → 加速旋轉 → 緩慢停定中…';
 
       const cellH = measureCellHeight(reelTrackEls[0]);
-      const baseDurations = reelCount === 1 ? [2500] : reelCount === 2 ? [2100, 3000] : [2000, 2900, 3850];
-      const baseCounts = reelCount === 1 ? [20] : reelCount === 2 ? [16, 22] : [16, 22, 28];
+      // Total spin duration ~5.0 seconds (last reel finishes right at 5000ms)
+      const baseDurations = reelCount === 1
+        ? [5000]
+        : reelCount === 2
+          ? [4100, 5000]
+          : [3700, 4350, 5000];
+      const baseCounts = reelCount === 1
+        ? [28]
+        : reelCount === 2
+          ? [24, 30]
+          : [22, 26, 30];
       let finishedCount = 0;
 
       for (let r = 0; r < reelCount; r++) {
         const track = reelTrackEls[r];
+        const reelWin = reelWinEls[r];
         const target = targetItems[r] || targetItems[0];
-        // Pick deterministic distinct neighbors that won't be confused with target
         const alt1 = itemsPool.find(x => x.id !== target.id) || target;
         const alt2 = itemsPool.slice().reverse().find(x => x.id !== target.id && x.id !== alt1.id) || alt1;
         const totalCells = baseCounts[r];
 
-        // Track index 0..totalCells-1:
-        // padding-top = 0.575 * cellH places index 0 centered at translateY(0).
-        // Index totalCells - 2 is TARGET -> centered at translateY(-(totalCells - 2) * cellH).
-        // Index totalCells - 3 is above target; index totalCells - 1 is below target.
         track.textContent = '';
         for (let i = 0; i < totalCells - 3; i++) {
           const sample = itemsPool[Math.floor(Math.random() * itemsPool.length)];
           track.appendChild(makeCell(sample));
         }
         track.appendChild(makeCell(alt1));
-        track.appendChild(makeCell(target));
+        const winningCell = makeCell(target);
+        track.appendChild(winningCell);
         track.appendChild(makeCell(alt2));
 
         const targetOffsetY = -((totalCells - 2) * cellH);
@@ -257,7 +283,7 @@
         function animateReel(now) {
           const elapsed = now - startTime;
           const progress = Math.min(1, elapsed / dur);
-          const eased = easeOutSmoothGlide(progress);
+          const eased = easeSlowFastSlow(progress);
           const y = targetOffsetY * eased;
           track.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
 
@@ -270,9 +296,12 @@
           if (progress < 1) {
             rafIds[r] = requestAnimationFrame(animateReel);
           } else {
-            // Keep exact landed cell at exact transform — NEVER swap or rebuild!
             track.style.transform = 'translateY(' + targetOffsetY + 'px)';
             track.dataset.landedLabel = target.label || '';
+            // Highlight winning reel window & cell with animated rainbow frame (七彩框)!
+            if (reelWin) reelWin.classList.add('is-winner-rainbow');
+            winningCell.classList.add('is-winner-cell-rainbow');
+
             if (typeof cb.onReelLock === 'function') cb.onReelLock(r);
             finishedCount++;
             if (finishedCount === reelCount) {
@@ -285,9 +314,9 @@
               if (leverBtn) leverBtn.disabled = false;
               if (statusBanner) {
                 const labels = targetItems.slice(0, reelCount).map(it => it.label).join(' ｜ ');
-                statusBanner.textContent = layout === '777'
-                  ? ('🎉 777 三連線大獎！【' + (targetItems[0] ? targetItems[0].label : '') + '】')
-                  : ('✨ 鎖定結果：' + labels);
+                statusBanner.textContent = layout === 'triple'
+                  ? ('🌈 三連驚喜中籤！【' + (targetItems[0] ? targetItems[0].label : '') + '】')
+                  : ('🌈 恭喜中籤：' + labels);
               }
               if (typeof cb.onDone === 'function') cb.onDone();
             }
@@ -305,8 +334,8 @@
       isSpinning = false;
     }
 
-    return { renderIdle, markReset, spin, cancel, isSpinning: () => isSpinning };
+    return { renderIdle, markReset, spin, cancel, isSpinning: () => isSpinning, easeSlowFastSlow };
   }
 
-  return { createSlotController };
+  return { createSlotController, easeSlowFastSlow };
 });

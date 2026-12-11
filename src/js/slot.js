@@ -15,7 +15,16 @@
     let leverBtn = null;
     let statusBanner = null;
     let machineEl = null;
+    let reelsRowEl = null;
     let reelTrackEls = [];
+    let currentReelCount = 3;
+    let hasLandedResult = false;
+
+    function getReelCountForLayout(layout) {
+      if (layout === '1') return 1;
+      if (layout === '2') return 2;
+      return 3; // '3' or '777'
+    }
 
     function makeCell(item) {
       const cell = document.createElement('div');
@@ -41,23 +50,34 @@
       return cell;
     }
 
-    function buildMachine(previewPool) {
+    function measureCellHeight(track) {
+      if (track && track.firstElementChild) {
+        const h = track.firstElementChild.getBoundingClientRect().height;
+        if (h > 20) return h;
+      }
+      return (typeof window !== 'undefined' && window.innerWidth <= 520) ? 92 : 118;
+    }
+
+    function buildMachine(previewPool, layout, preserveDisplay) {
+      const reelCount = getReelCountForLayout(layout);
+      currentReelCount = reelCount;
       container.textContent = '';
       reelTrackEls = [];
 
       const stage = document.createElement('div');
-      stage.className = 'slot-machine-wrap';
+      stage.className = 'slot-machine-wrap' + (reelCount === 1 ? ' is-single-reel' : reelCount === 2 ? ' is-two-reels' : '');
 
       const cabinet = document.createElement('div');
       cabinet.className = 'slot-cabinet';
       machineEl = cabinet;
 
-      // Top Marquee with 777 badge and arcade bulbs
       const marquee = document.createElement('div');
       marquee.className = 'slot-marquee';
       const title = document.createElement('div');
       title.className = 'slot-marquee-title';
-      title.textContent = '★ 777 LUCKY 水果拉吧 ★';
+      title.textContent = layout === '777'
+        ? '★ 777 LUCKY 三連線水果拉吧 ★'
+        : ('★ 777 LUCKY 水果拉吧（' + reelCount + ' 種並列）★');
       marquee.appendChild(title);
 
       const bulbs = document.createElement('div');
@@ -70,7 +90,6 @@
       marquee.appendChild(bulbs);
       cabinet.appendChild(marquee);
 
-      // 3-Reel Window Frame
       const windowFrame = document.createElement('div');
       windowFrame.className = 'slot-window-frame';
 
@@ -87,44 +106,48 @@
       windowFrame.appendChild(paylineR);
       windowFrame.appendChild(paylineBar);
 
-      const reelsRow = document.createElement('div');
-      reelsRow.className = 'slot-reels-row';
+      reelsRowEl = document.createElement('div');
+      reelsRowEl.className = 'slot-reels-row';
+      reelsRowEl.style.gridTemplateColumns = 'repeat(' + reelCount + ', minmax(0, 1fr))';
 
       const samples = Array.isArray(previewPool) && previewPool.length > 0
         ? previewPool
         : [{ label: '777', shortLabel: '777' }];
 
-      for (let r = 0; r < 3; r++) {
+      for (let r = 0; r < reelCount; r++) {
         const reelWin = document.createElement('div');
         reelWin.className = 'slot-reel-window';
 
         const track = document.createElement('div');
         track.className = 'slot-reel-track';
 
-        // Populate initial 3 visible cells (top, center, bottom)
-        for (let row = 0; row < 3; row++) {
-          const item = samples[(r * 3 + row) % samples.length];
-          track.appendChild(makeCell(item));
+        if (preserveDisplay && preserveDisplay[r]) {
+          track.appendChild(makeCell(preserveDisplay[r].above));
+          track.appendChild(makeCell(preserveDisplay[r].center));
+          track.appendChild(makeCell(preserveDisplay[r].below));
+        } else {
+          for (let row = 0; row < 3; row++) {
+            const item = samples[(r * 3 + row) % samples.length];
+            track.appendChild(makeCell(item));
+          }
         }
-        // Center row is index 1 (offset = -cellHeight)
+        // Row index 1 (center cell) aligns with payline when translated -1 * cellH
         track.style.transform = 'translateY(calc(-1 * var(--slot-cell-h, 118px)))';
         reelTrackEls.push(track);
         reelWin.appendChild(track);
-        reelsRow.appendChild(reelWin);
+        reelsRowEl.appendChild(reelWin);
       }
 
-      windowFrame.appendChild(reelsRow);
+      windowFrame.appendChild(reelsRowEl);
       cabinet.appendChild(windowFrame);
 
-      // Status LED Bar
       statusBanner = document.createElement('div');
       statusBanner.className = 'slot-status-bar';
       statusBanner.textContent = previewPool && previewPool.length > 0
-        ? '拉下右側紅色拉桿或點下方按鈕，挑戰 777 三連線！'
+        ? '拉下右側紅色拉桿或點下方按鈕，開始水果拉吧！'
         : '請先設定座號或匯入圖卡！';
       cabinet.appendChild(statusBanner);
 
-      // Pull Lever (Right Side)
       const leverMount = document.createElement('div');
       leverMount.className = 'slot-lever-mount';
 
@@ -159,23 +182,36 @@
       container.appendChild(stage);
     }
 
-    function renderIdle(previewPool) {
+    function renderIdle(previewPool, layout, forceReset) {
       if (isSpinning) return;
-      buildMachine(previewPool);
+      if (hasLandedResult && !forceReset && getReelCountForLayout(layout) === currentReelCount && machineEl) {
+        return;
+      }
+      hasLandedResult = false;
+      buildMachine(previewPool, layout);
     }
 
-    function easeOutCubic(t) {
-      return 1 - Math.pow(1 - t, 3);
+    function markReset() {
+      hasLandedResult = false;
     }
 
-    function spin(pool, targetItems, callbacks) {
+    /**
+     * Smooth deceleration curve with an extended slow-glide tail before stopping.
+     */
+    function easeOutSmoothGlide(t) {
+      return 1 - Math.pow(1 - t, 4.5);
+    }
+
+    function spin(pool, targetItems, layout, callbacks) {
       if (isSpinning) return;
       const cb = callbacks || {};
       const itemsPool = Array.isArray(pool) && pool.length > 0 ? pool : targetItems;
       if (!itemsPool || itemsPool.length === 0) return;
 
+      const reelCount = getReelCountForLayout(layout);
       isSpinning = true;
-      buildMachine(itemsPool);
+      hasLandedResult = false;
+      buildMachine(itemsPool, layout);
 
       if (leverBtn) {
         leverBtn.disabled = true;
@@ -185,72 +221,73 @@
         }, 420);
       }
       if (machineEl) machineEl.classList.add('is-spinning');
-      if (statusBanner) statusBanner.textContent = '🎰 滾輪高速旋轉中… 祝您好手氣！';
+      if (statusBanner) statusBanner.textContent = '🎰 滾輪滑動中… 即將緩慢鎖定結果！';
 
-      // Build long reel strips so each reel scrolls smoothly and lands with target centered
-      const cellH = (reelTrackEls[0] && reelTrackEls[0].firstElementChild)
-        ? (reelTrackEls[0].firstElementChild.getBoundingClientRect().height || 118)
-        : 118;
-
-      const durations = [1350, 2000, 2680];
-      const stripCounts = [16, 22, 28];
+      const cellH = measureCellHeight(reelTrackEls[0]);
+      const baseDurations = reelCount === 1 ? [2500] : reelCount === 2 ? [2100, 3000] : [2000, 2900, 3850];
+      const baseCounts = reelCount === 1 ? [20] : reelCount === 2 ? [16, 22] : [16, 22, 28];
       let finishedCount = 0;
 
-      for (let r = 0; r < 3; r++) {
+      for (let r = 0; r < reelCount; r++) {
         const track = reelTrackEls[r];
         const target = targetItems[r] || targetItems[0];
-        const aboveItem = itemsPool[(r + 1) % itemsPool.length];
-        const belowItem = itemsPool[(r + 2) % itemsPool.length];
-        const totalCells = stripCounts[r];
+        // Pick deterministic distinct neighbors that won't be confused with target
+        const alt1 = itemsPool.find(x => x.id !== target.id) || target;
+        const alt2 = itemsPool.slice().reverse().find(x => x.id !== target.id && x.id !== alt1.id) || alt1;
+        const totalCells = baseCounts[r];
 
+        // Track index 0..totalCells-1:
+        // padding-top = 0.575 * cellH places index 0 centered at translateY(0).
+        // Index totalCells - 2 is TARGET -> centered at translateY(-(totalCells - 2) * cellH).
+        // Index totalCells - 3 is above target; index totalCells - 1 is below target.
         track.textContent = '';
-        // Index 0..totalCells-4 are random filler cells; totalCells-3 = above, totalCells-2 = TARGET (centered!), totalCells-1 = below
         for (let i = 0; i < totalCells - 3; i++) {
           const sample = itemsPool[Math.floor(Math.random() * itemsPool.length)];
           track.appendChild(makeCell(sample));
         }
-        track.appendChild(makeCell(aboveItem));
+        track.appendChild(makeCell(alt1));
         track.appendChild(makeCell(target));
-        track.appendChild(makeCell(belowItem));
+        track.appendChild(makeCell(alt2));
 
-        const targetOffsetY = -((totalCells - 3) * cellH);
+        const targetOffsetY = -((totalCells - 2) * cellH);
         const startTime = performance.now();
-        const dur = durations[r];
+        const dur = baseDurations[r];
         let lastStep = -1;
 
         function animateReel(now) {
           const elapsed = now - startTime;
           const progress = Math.min(1, elapsed / dur);
-          const eased = easeOutCubic(progress);
+          const eased = easeOutSmoothGlide(progress);
           const y = targetOffsetY * eased;
-          track.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
+          track.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
 
           const step = Math.floor(Math.abs(y) / cellH);
           if (step !== lastStep) {
             lastStep = step;
-            if (r === 2 && typeof cb.onTick === 'function') cb.onTick(step);
+            if (r === reelCount - 1 && typeof cb.onTick === 'function') cb.onTick(step);
           }
 
           if (progress < 1) {
             rafIds[r] = requestAnimationFrame(animateReel);
           } else {
+            // Keep exact landed cell at exact transform — NEVER swap or rebuild!
             track.style.transform = 'translateY(' + targetOffsetY + 'px)';
+            track.dataset.landedLabel = target.label || '';
             if (typeof cb.onReelLock === 'function') cb.onReelLock(r);
             finishedCount++;
-            if (finishedCount === 3) {
+            if (finishedCount === reelCount) {
               isSpinning = false;
+              hasLandedResult = true;
               if (machineEl) {
                 machineEl.classList.remove('is-spinning');
                 machineEl.classList.add('is-jackpot');
               }
               if (leverBtn) leverBtn.disabled = false;
               if (statusBanner) {
-                const allSame = targetItems.length >= 3 &&
-                  targetItems[0] && targetItems[1] && targetItems[2] &&
-                  targetItems[0].id === targetItems[1].id && targetItems[1].id === targetItems[2].id;
-                statusBanner.textContent = allSame
-                  ? ('🎉 777 三連線大獎！【' + targetItems[0].label + '】')
-                  : '✨ 抽籤結果已鎖定！';
+                const labels = targetItems.slice(0, reelCount).map(it => it.label).join(' ｜ ');
+                statusBanner.textContent = layout === '777'
+                  ? ('🎉 777 三連線大獎！【' + (targetItems[0] ? targetItems[0].label : '') + '】')
+                  : ('✨ 鎖定結果：' + labels);
               }
               if (typeof cb.onDone === 'function') cb.onDone();
             }
@@ -268,7 +305,7 @@
       isSpinning = false;
     }
 
-    return { renderIdle, spin, cancel, isSpinning: () => isSpinning };
+    return { renderIdle, markReset, spin, cancel, isSpinning: () => isSpinning };
   }
 
   return { createSlotController };

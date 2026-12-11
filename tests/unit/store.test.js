@@ -23,8 +23,11 @@ test('store draws without replacement, resets pool, and persists', () => {
   const store = StoreLib.createStore({ storage, bundledCards: bundled });
   assert.equal(store.getState().settings.drawStyle, 'slot');
   assert.equal(store.getState().settings.targetMode, 'cards');
+  assert.equal(store.getState().settings.slotLayout, '3');
+  assert.equal(store.getState().settings.drawCount, 3);
+  assert.equal(store.getState().settings.winnerDisplaySec, 5);
 
-  store.updateSettings({ targetMode: 'seats' });
+  store.updateSettings({ targetMode: 'seats', drawCount: 1 });
   store.setSeatRange(1, 5);
   assert.equal(store.getAvailableSeats().length, 5);
 

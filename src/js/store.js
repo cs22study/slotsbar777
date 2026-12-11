@@ -20,8 +20,10 @@
       settings: {
         targetMode: 'cards',   // 'seats' | 'cards' | 'combo'
         drawStyle: 'slot',     // 'slot' | 'wheel' | 'card' | 'digital'
+        slotLayout: '3',       // '1' | '2' | '3' | '777'
+        winnerDisplaySec: 5,   // 0 (manual) | 2 | 3 | 5 | 8 | 10 | 15
         allowRepeat: false,
-        drawCount: 1,
+        drawCount: 3,
         soundEnabled: true,
         theme: 'light',        // 'light' | 'dark'
         spinDurationMs: 4200,

@@ -72,12 +72,28 @@
             <option value="3">一次 3 個</option>
             <option value="5">一次 5 個</option>
           </select>
+          <select id="selWinnerSec" class="select-inline" aria-label="中獎圖卡放大展示秒數">
+            <option value="5">放大 5 秒</option>
+            <option value="2">放大 2 秒</option>
+            <option value="3">放大 3 秒</option>
+            <option value="8">放大 8 秒</option>
+            <option value="10">放大 10 秒</option>
+            <option value="15">放大 15 秒</option>
+            <option value="0">手動關閉</option>
+          </select>
           <button type="button" id="btnResetPool" class="btn btn-sm">🔄 重置已抽池</button>
         </div>
       </div>
 
       <!-- 777 Fruit Slot Machine View (Default Landing Page) -->
       <div id="stageSlot" class="stage-viewport">
+        <div class="slot-layout-bar" role="group" aria-label="拉吧並列水果數量">
+          <span class="slot-layout-label">並列呈現：</span>
+          <button type="button" class="seg-btn" data-slot-layout="1">1 種</button>
+          <button type="button" class="seg-btn" data-slot-layout="2">2 種並列</button>
+          <button type="button" class="seg-btn is-active" data-slot-layout="3">3 種並列</button>
+          <button type="button" class="seg-btn" data-slot-layout="777">777三連線</button>
+        </div>
         <div id="slotStageBox" style="width:100%; display:flex; justify-content:center;"></div>
         <div class="stage-cta-row">
           <button type="button" id="btnStartSlot" data-draw-trigger class="btn btn-accent btn-lg">🎰 拉下啟動 777！</button>
@@ -189,11 +205,17 @@
   </main>
 
   <!-- Winner Modal -->
-  <div id="winnerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="winnerTitle">
-    <div class="modal-card">
+  <div id="winnerModal" class="modal-backdrop modal-spotlight-backdrop" role="dialog" aria-modal="true" aria-labelledby="winnerTitle">
+    <div class="modal-card winner-modal-card">
       <div class="modal-head">
         <h2 id="winnerTitle" class="modal-title">🎉 恭喜幸運中籤！</h2>
         <button type="button" id="btnCloseWinner" class="btn btn-sm">✕</button>
+      </div>
+      <div id="winnerCountdownWrap" class="winner-countdown-wrap" style="display:none">
+        <div id="winnerCountdownText" class="winner-countdown-text">⏱️ 放大展示 5 秒後自動關閉</div>
+        <div class="winner-countdown-track">
+          <div id="winnerCountdownFill" class="winner-countdown-fill"></div>
+        </div>
       </div>
       <div id="winnerShowcase" class="winner-cards-showcase"></div>
       <div class="stage-cta-row">

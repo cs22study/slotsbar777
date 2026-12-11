@@ -26,6 +26,8 @@
   let cardDeckCtrl = null;
   let isAnimating = false;
   let toastTimer = null;
+  let winnerAutoCloseTimer = null;
+  let winnerCountdownInterval = null;
 
   function showToast(msg) {
     const el = $('toast');
@@ -163,10 +165,25 @@
     document.querySelectorAll('[data-draw-style]').forEach(btn => {
       btn.classList.toggle('is-active', btn.dataset.drawStyle === s.settings.drawStyle);
     });
+    document.querySelectorAll('[data-slot-layout]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (isAnimating) return;
+        const layout = btn.dataset.slotLayout;
+        const count = layout === '2' ? 2 : layout === '3' ? 3 : 1;
+        if (slotCtrl) slotCtrl.markReset();
+        store.updateSettings({ slotLayout: layout, drawCount: count });
+      });
+    });
+
     const chkRepeat = $('chkAllowRepeat');
     if (chkRepeat) chkRepeat.checked = !!s.settings.allowRepeat;
     const selCount = $('selDrawCount');
     if (selCount) selCount.value = String(s.settings.drawCount || 1);
+    const selSec = $('selWinnerSec');
+    if (selSec) selSec.value = String(s.settings.winnerDisplaySec !== undefined ? s.settings.winnerDisplaySec : 5);
+    document.querySelectorAll('[data-slot-layout]').forEach(btn => {
+      btn.classList.toggle('is-active', btn.dataset.slotLayout === (s.settings.slotLayout || '3'));
+    });
 
     const availSeats = store.getAvailableSeats().length;
     const totalSeats = s.seats.active.length;
@@ -195,7 +212,7 @@
     const pool = buildStagePoolItems();
 
     if (style === 'slot' && slotCtrl) {
-      slotCtrl.renderIdle(pool);
+      slotCtrl.renderIdle(pool, s.settings.slotLayout || '3');
     } else if (style === 'wheel' && wheelCtrl) {
       wheelCtrl.setItems(pool);
       wheelCtrl.resize();
@@ -458,7 +475,17 @@
     );
   }
 
+  function closeWinnerModal() {
+    clearTimeout(winnerAutoCloseTimer);
+    clearInterval(winnerCountdownInterval);
+    winnerAutoCloseTimer = null;
+    winnerCountdownInterval = null;
+    const modal = $('winnerModal');
+    if (modal) modal.classList.remove('is-open');
+  }
+
   function showWinnerModal(drawRes) {
+    closeWinnerModal();
     const showcase = $('winnerShowcase');
     if (!showcase) return;
     showcase.textContent = '';
@@ -488,6 +515,36 @@
         box.appendChild(title);
       }
       showcase.appendChild(box);
+    }
+
+    const sec = parseInt(store.getState().settings.winnerDisplaySec, 10);
+    const displaySec = Number.isFinite(sec) ? sec : 5;
+    const cdWrap = $('winnerCountdownWrap');
+    const cdText = $('winnerCountdownText');
+    const cdFill = $('winnerCountdownFill');
+
+    if (displaySec > 0 && cdWrap && cdText && cdFill) {
+      cdWrap.style.display = 'block';
+      let remaining = displaySec;
+      cdText.textContent = '⏱️ 放大展示剩餘 ' + remaining + ' 秒後自動關閉（點擊空白處或 ✕ 可立即關閉）';
+      cdFill.style.transition = 'none';
+      cdFill.style.width = '100%';
+      void cdFill.offsetWidth;
+      cdFill.style.transition = 'width ' + displaySec + 's linear';
+      cdFill.style.width = '0%';
+
+      winnerCountdownInterval = setInterval(() => {
+        remaining--;
+        if (remaining > 0) {
+          cdText.textContent = '⏱️ 放大展示剩餘 ' + remaining + ' 秒後自動關閉（點擊空白處或 ✕ 可立即關閉）';
+        }
+      }, 1000);
+
+      winnerAutoCloseTimer = setTimeout(() => {
+        closeWinnerModal();
+      }, displaySec * 1000);
+    } else if (cdWrap) {
+      cdWrap.style.display = 'none';
     }
 
     $('winnerModal').classList.add('is-open');
@@ -544,6 +601,7 @@
     };
 
     if (style === 'slot' && slotCtrl) {
+      const layout = s.settings.slotLayout || '3';
       const prePool = buildStagePoolItemsForDraw(drawRes, mode, availSeats, availCards);
       const slotPool = prePool.items.map(it => Object.assign({}, it, {
         shortLabel: it.seat !== undefined ? String(it.seat) : undefined
@@ -569,13 +627,19 @@
       }
       setBusy(true);
       Sound.leverPull(soundOn);
-      slotCtrl.spin(slotPool, targets, {
+      slotCtrl.spin(slotPool, targets, layout, {
         onTick: step => Sound.slotBlip(soundOn, step),
         onReelLock: r => Sound.reelLock(soundOn, r),
         onDone: () => {
           setBusy(false);
-          renderAll();
-          showWinnerModal(drawRes);
+          // Update sidebars/pills/history WITHOUT resetting the landed slot reels!
+          syncTheme();
+          renderHeader();
+          renderModeControls();
+          renderSeatsTab();
+          renderCardsTab();
+          renderHistoryTab();
+          setTimeout(() => showWinnerModal(drawRes), 320);
         }
       });
     } else if (style === 'wheel' && wheelCtrl) {
@@ -800,6 +864,7 @@
     document.querySelectorAll('[data-target-mode]').forEach(btn => {
       btn.addEventListener('click', () => {
         if (isAnimating) return;
+        if (slotCtrl) slotCtrl.markReset();
         store.updateSettings({ targetMode: btn.dataset.targetMode });
       });
     });
@@ -807,6 +872,7 @@
     document.querySelectorAll('[data-draw-style]').forEach(btn => {
       btn.addEventListener('click', () => {
         if (isAnimating) return;
+        if (slotCtrl) slotCtrl.markReset();
         store.updateSettings({ drawStyle: btn.dataset.drawStyle });
       });
     });
@@ -816,11 +882,26 @@
     });
 
     $('selDrawCount').addEventListener('change', e => {
-      store.updateSettings({ drawCount: parseInt(e.target.value, 10) || 1 });
+      const cnt = parseInt(e.target.value, 10) || 1;
+      const patch = { drawCount: cnt };
+      if (store.getState().settings.drawStyle === 'slot') {
+        if (cnt === 1 && store.getState().settings.slotLayout !== '777') patch.slotLayout = '1';
+        else if (cnt === 2) patch.slotLayout = '2';
+        else if (cnt >= 3) patch.slotLayout = '3';
+        if (slotCtrl) slotCtrl.markReset();
+      }
+      store.updateSettings(patch);
+    });
+
+    $('selWinnerSec').addEventListener('change', e => {
+      const sec = parseInt(e.target.value, 10);
+      store.updateSettings({ winnerDisplaySec: Number.isFinite(sec) ? sec : 5 });
+      showToast(sec > 0 ? ('已設定中獎放大展示 ' + sec + ' 秒') : '已設定中獎放大視窗需手動關閉');
     });
 
     $('btnResetPool').addEventListener('click', () => {
       if (isAnimating) return;
+      if (slotCtrl) slotCtrl.markReset();
       store.resetDrawnPool();
       showToast('已重置本輪抽籤池，全部項目皆可重新抽取！');
     });
@@ -926,9 +1007,9 @@
       $('trashModal').classList.add('is-open');
     });
     $('btnCloseTrash').addEventListener('click', () => $('trashModal').classList.remove('is-open'));
-    $('btnCloseWinner').addEventListener('click', () => $('winnerModal').classList.remove('is-open'));
+    $('btnCloseWinner').addEventListener('click', closeWinnerModal);
     $('btnDrawAgainFromModal').addEventListener('click', () => {
-      $('winnerModal').classList.remove('is-open');
+      closeWinnerModal();
       triggerDraw();
     });
 
@@ -965,7 +1046,10 @@
     // Close modals when clicking backdrop
     document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
       backdrop.addEventListener('click', e => {
-        if (e.target === backdrop) backdrop.classList.remove('is-open');
+        if (e.target === backdrop) {
+          if (backdrop.id === 'winnerModal') closeWinnerModal();
+          else backdrop.classList.remove('is-open');
+        }
       });
     });
 

@@ -21,7 +21,7 @@
    - 透過 `scripts/generate_icons.js` 產出 `icon-192.png` 與 `icon-512.png`。
    - 透過 `scripts/build_standalone.js` 封裝出自包含單一檔案 `index.html`（約 229 KB）。
 5. **777 水果盤拉吧抽卡模式 (`slot.js`)**：
-   - 完成復古三軸水果盤拉吧機台（跑馬燈燈泡、紅球拉桿、三軸逐一鎖定、三連線 777 大獎），並設為系統預設起啟頁面（預設載入 `cards/` 20 組水果圖卡）。
+   - 完成復古三軸水果盤拉吧機台（跑馬燈燈泡、紅球拉桿、1 種 / 2 種並列 / 3 種並列 / 777三連線切換、4.5 次方慢速滑動漸停且停定不跳換圖卡、可調式 5 秒自動關閉放大展示窗），並設為系統預設起啟頁面（預設載入 `cards/` 20 組水果圖卡）。
 6. **GAS 選用雲端模組 (`gas/`)**：
    - 建立 `gas/Code.gs`、`gas/appsscript.json`、`.claspignore`、`.clasp.json.example`。
 7. **自動化測試**：

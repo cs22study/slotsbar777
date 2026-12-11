@@ -60,15 +60,44 @@ async function run() {
       await page.screenshot({ path: path.join(SHOT_DIR, 'screen_desktop_slot.png'), fullPage: false });
     }
 
+    // Test 1種 / 2種並列 / 3種並列 layouts on Slot Machine
+    await page.click('[data-slot-layout="1"]');
+    assert.equal(await page.locator('.slot-reel-window').count(), 1, '1種 layout should show 1 reel');
+    await page.click('[data-slot-layout="2"]');
+    assert.equal(await page.locator('.slot-reel-window').count(), 2, '2種 layout should show 2 reels');
+    await page.click('[data-slot-layout="3"]');
+    assert.equal(await page.locator('.slot-reel-window').count(), 3, '3種 layout should show 3 reels');
+
+    // Set spotlight timer to 2s to verify configurable auto-close end-to-end
+    await page.selectOption('#selWinnerSec', '2');
+
     // Pull the right-side lever on the 777 Fruit Slot Machine!
     await page.click('.slot-lever-btn');
-    await page.waitForSelector('#winnerModal.is-open', { timeout: 7000 });
+    await page.waitForSelector('#winnerModal.is-open', { timeout: 9000 });
     const slotWinnerText = await page.textContent('#winnerShowcase');
     assert.ok(slotWinnerText.trim().length > 0, 'Slot winner modal should display drawn fruit card');
+
+    // Verify landed reels did NOT swap to another card after stopping!
+    const landedLabels = await page.evaluate(() => Array.from(document.querySelectorAll('.slot-reel-track')).map(t => t.dataset.landedLabel));
+    assert.equal(landedLabels.length, 3);
+    for (const lbl of landedLabels) {
+      assert.ok(lbl && slotWinnerText.includes(lbl), 'Landed reel label "' + lbl + '" must match winner modal without swapping');
+    }
+    const cdVisible = await page.isVisible('#winnerCountdownWrap');
+    assert.equal(cdVisible, true, 'Winner spotlight countdown bar should be visible');
+
     if (saveShots) {
       await page.screenshot({ path: path.join(SHOT_DIR, 'screen_winner_modal.png'), fullPage: false });
     }
-    await page.click('#btnCloseWinner');
+
+    // Wait 2.5s and verify Winner Modal auto-closes cleanly!
+    await page.waitForTimeout(2500);
+    const stillOpen = await page.evaluate(() => document.getElementById('winnerModal').classList.contains('is-open'));
+    assert.equal(stillOpen, false, 'Winner modal should auto-close after configured seconds');
+
+    // Restore default 5s setting & 1-count for remaining tests
+    await page.selectOption('#selWinnerSec', '5');
+    await page.selectOption('#selDrawCount', '1');
 
     // Switch to Seats 1-99 + Wheel mode
     await page.click('[data-target-mode="seats"]');
@@ -106,14 +135,14 @@ async function run() {
     await page.waitForSelector('#winnerModal.is-open', { timeout: 9000 });
     await page.click('#btnCloseWinner');
 
-    // Switch to Cards + Flip Card mode & test folder/file upload (20 -> 21 cards)
+    // Switch to Cards + Flip Card mode & test folder/file upload (20 -> 21 cards; note 3 cards were drawn in 3種並列 slot)
     await page.click('[data-target-mode="cards"]');
     await page.click('[data-draw-style="card"]');
     await page.click('[data-tab-btn="cards"]');
     await page.setInputFiles('#inputCardFiles', [path.join(ROOT, 'icon-192.png')]);
     await page.waitForTimeout(300);
     const pillCardsAfter = await page.textContent('#pillCards');
-    assert.ok(pillCardsAfter.includes('20 / 21'), 'Expected 20 / 21 cards after 1 draw + 1 upload, got ' + pillCardsAfter);
+    assert.ok(pillCardsAfter.includes('18 / 21'), 'Expected 18 / 21 cards after 3 slot draws + 1 upload, got ' + pillCardsAfter);
 
     if (saveShots) {
       await page.screenshot({ path: path.join(SHOT_DIR, 'screen_card_flip_mode.png'), fullPage: false });
@@ -135,7 +164,8 @@ async function run() {
       await page.screenshot({ path: path.join(SHOT_DIR, 'screen_digital_dark.png'), fullPage: false });
     }
 
-    // Verify 4 draw history records
+    // Verify 4 draw history records (wait briefly if any modal close animation)
+    await page.waitForTimeout(150);
     await page.click('#btnTheme');
     await page.click('[data-tab-btn="history"]');
     const historyCount = await page.locator('#historyList .history-item').count();

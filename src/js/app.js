@@ -11,8 +11,10 @@
   const CardsUI = window.LuckyCardsUI;
   const DigitalUI = window.LuckyDigitalUI;
 
+  const bundledDecks = Array.isArray(window.__BUNDLED_DECKS__) ? window.__BUNDLED_DECKS__ : [];
   const bundledCards = Array.isArray(window.__BUNDLED_CARDS__) ? window.__BUNDLED_CARDS__ : [];
   const store = StoreLib.createStore({
+    bundledDecks,
     bundledCards,
     separateCardBinary: true
   });
@@ -199,6 +201,20 @@
     const pillCards = $('pillCards');
     if (pillSeats) pillSeats.textContent = '座號待抽 ' + availSeats + ' / ' + totalSeats;
     if (pillCards) pillCards.textContent = '圖卡待抽 ' + availCards + ' / ' + totalCards;
+
+    const selHomeDeck = $('selHomeDeck');
+    if (selHomeDeck) {
+      const decks = store.getDecks();
+      selHomeDeck.textContent = '';
+      for (const d of decks) {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = '📂 ' + d.name + ' (' + d.count + ')';
+        if (d.id === s.settings.activeDeckId) opt.selected = true;
+        selHomeDeck.appendChild(opt);
+      }
+      selHomeDeck.style.display = (s.settings.targetMode === 'cards' || s.settings.targetMode === 'combo') ? 'inline-block' : 'none';
+    }
   }
 
   function renderStage() {
@@ -277,11 +293,31 @@
 
   function renderCardsTab() {
     const s = store.getState();
+    const deckBtns = $('deckButtons');
+    if (deckBtns) {
+      deckBtns.textContent = '';
+      const decks = store.getDecks();
+      for (const d of decks) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-sm' + (d.id === s.settings.activeDeckId ? ' btn-primary' : '');
+        b.dataset.deckId = d.id;
+        b.textContent = '📂 ' + d.name + ' (' + d.count + ')';
+        b.addEventListener('click', () => {
+          if (isAnimating) return;
+          if (slotCtrl) slotCtrl.markReset();
+          store.setActiveDeck(d.id);
+          showToast('已切換至「' + d.name + '」');
+        });
+        deckBtns.appendChild(b);
+      }
+    }
+
     const gallery = $('cardGallery');
     if (!gallery) return;
     gallery.textContent = '';
 
-    const activeList = s.cards.items.filter(c => !c.deletedAt && c.dataUrl !== '__IDB__');
+    const activeList = store.getDeckCards(s.settings.activeDeckId);
     if (activeList.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty-stage-msg';
@@ -872,6 +908,18 @@
   }
 
   function bindEvents() {
+    const selHomeDeck = $('selHomeDeck');
+    if (selHomeDeck) {
+      selHomeDeck.addEventListener('change', e => {
+        if (isAnimating) return;
+        const deckId = e.target.value;
+        if (slotCtrl) slotCtrl.markReset();
+        store.setActiveDeck(deckId);
+        const found = store.getDecks().find(d => d.id === deckId);
+        if (found) showToast('已切換圖卡資料夾：' + found.name);
+      });
+    }
+
     document.querySelectorAll('[data-slot-layout]').forEach(btn => {
       btn.addEventListener('click', () => {
         if (isAnimating) return;

@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const StoreLib = require('../../src/js/store.js');
-const { scanCardsFolder } = require('../../scripts/build_standalone.js');
+const { scanCardDecks, scanCardsFolder } = require('../../scripts/build_standalone.js');
 
 function createMemStorage() {
   const map = new Map();
@@ -15,14 +15,25 @@ function createMemStorage() {
   };
 }
 
-test('store draws without replacement, resets pool, and persists', () => {
+test('store separates independent card decks and draws without replacement', () => {
   const storage = createMemStorage();
-  const bundled = scanCardsFolder(path.resolve(__dirname, '../../cards'));
-  assert.equal(bundled.length, 20, 'Should have 20 bilingual fruit cards bundled');
+  const scanned = scanCardDecks(path.resolve(__dirname, '../../cards'));
+  assert.equal(scanned.decks.length, 2, 'Should have 2 independent bundled card decks');
+  assert.equal(scanned.decks[0].id, '水果範例圖卡');
+  assert.equal(scanned.decks[0].count, 20);
+  assert.equal(scanned.decks[1].id, '童小點地圖物品圖卡');
+  assert.equal(scanned.decks[1].count, 17);
 
-  const store = StoreLib.createStore({ storage, bundledCards: bundled });
+  const store = StoreLib.createStore({ storage, bundledDecks: scanned.decks, bundledCards: scanned.cards });
   assert.equal(store.getState().settings.drawStyle, 'slot');
   assert.equal(store.getState().settings.targetMode, 'cards');
+  assert.equal(store.getState().settings.activeDeckId, '水果範例圖卡');
+  assert.equal(store.getActiveCards().length, 20);
+
+  assert.equal(store.setActiveDeck('童小點地圖物品圖卡'), true);
+  assert.equal(store.getActiveCards().length, 17);
+  assert.equal(store.setActiveDeck('水果範例圖卡'), true);
+  assert.equal(store.getActiveCards().length, 20);
   assert.equal(store.getState().settings.slotLayout, '3');
   assert.equal(store.getState().settings.drawCount, 3);
   assert.equal(store.getState().settings.winnerDisplaySec, 5);
@@ -40,14 +51,14 @@ test('store draws without replacement, resets pool, and persists', () => {
   assert.equal(store.getAvailableSeats().length, 5);
 
   // Persistence check
-  const store2 = StoreLib.createStore({ storage, bundledCards: bundled });
+  const store2 = StoreLib.createStore({ storage, bundledDecks: scanned.decks, bundledCards: scanned.cards });
   assert.equal(store2.getState().history.active.length, 1);
 });
 
 test('soft-delete & restore works for seats, cards, history, and undo', () => {
   const storage = createMemStorage();
-  const bundled = scanCardsFolder(path.resolve(__dirname, '../../cards'));
-  const store = StoreLib.createStore({ storage, bundledCards: bundled });
+  const scanned = scanCardDecks(path.resolve(__dirname, '../../cards'));
+  const store = StoreLib.createStore({ storage, bundledDecks: scanned.decks, bundledCards: scanned.cards });
 
   // Seat soft delete & restore
   assert.equal(store.excludeSeat(7, '請假'), true);
@@ -57,7 +68,7 @@ test('soft-delete & restore works for seats, cards, history, and undo', () => {
   assert.equal(store.getState().seats.active.includes(7), true);
 
   // Card soft delete & restore
-  const firstCardId = bundled[0].id;
+  const firstCardId = scanned.cards[0].id;
   assert.equal(store.softDeleteCard(firstCardId), true);
   assert.equal(store.getTrashSummary().cards.length, 1);
   assert.equal(store.restoreCard(firstCardId), true);
@@ -75,8 +86,8 @@ test('soft-delete & restore works for seats, cards, history, and undo', () => {
 
 test('combo mode draws both seat and card simultaneously', () => {
   const storage = createMemStorage();
-  const bundled = scanCardsFolder(path.resolve(__dirname, '../../cards'));
-  const store = StoreLib.createStore({ storage, bundledCards: bundled });
+  const scanned = scanCardDecks(path.resolve(__dirname, '../../cards'));
+  const store = StoreLib.createStore({ storage, bundledDecks: scanned.decks, bundledCards: scanned.cards });
   store.updateSettings({ targetMode: 'combo', drawCount: 2 });
   const res = store.drawResults();
   assert.equal(res.ok, true);
@@ -130,6 +141,7 @@ test('standalone index.html exists and contains zero external script/stylesheet 
   assert.equal(/<link[^>]+href=["']https?:/i.test(html), false);
 
   const uiOnly = html
+    .replace(/window\.__BUNDLED_DECKS__\s*=\s*\[[\s\S]*?\];/, '')
     .replace(/window\.__BUNDLED_CARDS__\s*=\s*\[[\s\S]*?\];/, '')
     .replace(/data:image\/[^"']+/g, '')
     .replace(/if\s*\(a\.slotLayout\s*===\s*'777'\)/g, '');

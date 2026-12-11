@@ -30,9 +30,9 @@ const MIME_MAP = {
   svg: 'image/svg+xml'
 };
 
-function scanCardsFolder(cardsDir) {
-  if (!fs.existsSync(cardsDir)) return [];
-  const entries = fs.readdirSync(cardsDir, { withFileTypes: true });
+function readCardsInDirectory(dirPath, deckId, deckName) {
+  if (!fs.existsSync(dirPath)) return [];
+  const entries = fs.readdirSync(dirPath, { withFileTypes: true });
   const cards = [];
 
   for (const ent of entries.sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'))) {
@@ -40,7 +40,7 @@ function scanCardsFolder(cardsDir) {
     const ext = Security.getFileExt(ent.name);
     if (!MIME_MAP[ext]) continue;
 
-    const fullPath = path.join(cardsDir, ent.name);
+    const fullPath = path.join(dirPath, ent.name);
     let dataUrl = '';
     if (ext === 'svg') {
       const rawSvg = fs.readFileSync(fullPath, 'utf8');
@@ -53,8 +53,12 @@ function scanCardsFolder(cardsDir) {
     }
 
     if (!Security.isSafeImageDataUrl(dataUrl)) continue;
+    const safeDeck = deckId.replace(/[^a-zA-Z0-9\u4e00-\u9fff_-]/g, '_');
+    const safeFile = ent.name.replace(/[^a-zA-Z0-9\u4e00-\u9fff_-]/g, '_');
     cards.push({
-      id: 'bundled_' + ent.name.replace(/[^a-zA-Z0-9\u4e00-\u9fff_-]/g, '_'),
+      id: 'bundled_' + safeDeck + '__' + safeFile,
+      deckId,
+      deckName,
       name: Security.sanitizeLabel(Security.stripExt(ent.name), 48),
       dataUrl,
       source: 'bundled',
@@ -65,18 +69,59 @@ function scanCardsFolder(cardsDir) {
   return cards;
 }
 
+/**
+ * Scans cards/ subdirectories as independent decks, plus any root-level images if present.
+ */
+function scanCardDecks(cardsDir) {
+  if (!fs.existsSync(cardsDir)) return { decks: [], cards: [] };
+  const entries = fs.readdirSync(cardsDir, { withFileTypes: true });
+  const decks = [];
+  const allCards = [];
+
+  // Preferred display order: 水果範例圖卡 first, 童小點地圖物品圖卡 second, then any others sorted
+  const subdirs = entries
+    .filter(e => e.isDirectory())
+    .sort((a, b) => {
+      const priority = name => (name.includes('水果') ? 0 : name.includes('童小點') ? 1 : 2);
+      const pa = priority(a.name);
+      const pb = priority(b.name);
+      return pa !== pb ? pa - pb : a.name.localeCompare(b.name, 'zh-Hant');
+    });
+
+  for (const dir of subdirs) {
+    const deckCards = readCardsInDirectory(path.join(cardsDir, dir.name), dir.name, dir.name);
+    if (deckCards.length > 0) {
+      decks.push({ id: dir.name, name: dir.name, count: deckCards.length });
+      allCards.push(...deckCards);
+    }
+  }
+
+  const rootCards = readCardsInDirectory(cardsDir, 'default', '預設圖卡');
+  if (rootCards.length > 0) {
+    decks.push({ id: 'default', name: '預設圖卡', count: rootCards.length });
+    allCards.push(...rootCards);
+  }
+
+  return { decks, cards: allCards };
+}
+
+function scanCardsFolder(cardsDir) {
+  return scanCardDecks(cardsDir).cards;
+}
+
 function buildStandaloneHtml() {
   const template = fs.readFileSync(path.join(SRC_DIR, 'template.html'), 'utf8');
   const css = fs.readFileSync(path.join(SRC_DIR, 'css', 'styles.css'), 'utf8');
-  const bundledCards = scanCardsFolder(CARDS_DIR);
+  const scanned = scanCardDecks(CARDS_DIR);
 
   const jsBundle = JS_ORDER
     .map(file => '/* --- ' + file + ' --- */\n' + fs.readFileSync(path.join(SRC_DIR, 'js', file), 'utf8'))
     .join('\n\n');
 
-  const cardsScript = 'window.__BUNDLED_CARDS__ = ' + JSON.stringify(bundledCards) + ';';
+  const cardsScript =
+    'window.__BUNDLED_DECKS__ = ' + JSON.stringify(scanned.decks) + ';\n' +
+    'window.__BUNDLED_CARDS__ = ' + JSON.stringify(scanned.cards) + ';';
 
-  // Use icon-192.png data URI if generated
   let pwaLinks = '';
   const icon192Path = path.join(ROOT, 'icon-192.png');
   if (fs.existsSync(icon192Path)) {
@@ -93,12 +138,17 @@ function buildStandaloneHtml() {
 
   const outPath = path.join(ROOT, 'index.html');
   fs.writeFileSync(outPath, output, 'utf8');
-  return { outPath, bundledCount: bundledCards.length, sizeKb: Math.round(Buffer.byteLength(output, 'utf8') / 1024) };
+  return {
+    outPath,
+    deckCount: scanned.decks.length,
+    bundledCount: scanned.cards.length,
+    sizeKb: Math.round(Buffer.byteLength(output, 'utf8') / 1024)
+  };
 }
 
 if (require.main === module) {
   const res = buildStandaloneHtml();
-  console.log(`Built standalone ${res.outPath} (${res.sizeKb} KB, ${res.bundledCount} bundled cards)`);
+  console.log(`Built standalone ${res.outPath} (${res.sizeKb} KB, ${res.deckCount} decks, ${res.bundledCount} bundled cards)`);
 }
 
-module.exports = { scanCardsFolder, buildStandaloneHtml };
+module.exports = { scanCardDecks, scanCardsFolder, buildStandaloneHtml };

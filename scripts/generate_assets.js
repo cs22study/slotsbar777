@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const CARDS_DIR = path.resolve(__dirname, '..', 'cards');
+const CARDS_DIR = path.resolve(__dirname, '..', 'cards', '水果範例圖卡');
 
 const FRUITS = [
   {

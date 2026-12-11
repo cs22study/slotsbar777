@@ -64,6 +64,21 @@ async function run() {
       await page.screenshot({ path: path.join(SHOT_DIR, 'screen_desktop_slot.png'), fullPage: false });
     }
 
+    // Test switching independent card folder: 水果範例圖卡 (20) -> 童小點地圖物品圖卡 (17) -> back to 水果範例圖卡
+    const deckOptions = await page.locator('#selHomeDeck option').allTextContents();
+    assert.ok(deckOptions.some(t => t.includes('水果範例圖卡 (20)')), 'Should list 水果範例圖卡 (20)');
+    assert.ok(deckOptions.some(t => t.includes('童小點地圖物品圖卡 (17)')), 'Should list 童小點地圖物品圖卡 (17)');
+
+    await page.selectOption('#selHomeDeck', '童小點地圖物品圖卡');
+    await page.waitForTimeout(200);
+    const pillMapDeck = await page.textContent('#pillCards');
+    assert.ok(pillMapDeck.includes('17 / 17'), 'Expected 17 / 17 for 童小點地圖物品圖卡, got ' + pillMapDeck);
+    if (saveShots) {
+      await page.screenshot({ path: path.join(SHOT_DIR, 'screen_map_deck_slot.png'), fullPage: false });
+    }
+    await page.selectOption('#selHomeDeck', '水果範例圖卡');
+    await page.waitForTimeout(150);
+
     // Test 1格 / 2格並列 / 3格並列 / 三連驚喜 layouts on Slot Machine
     await page.click('[data-slot-layout="1"]');
     assert.equal(await page.locator('.slot-reel-window').count(), 1, '1格 layout should show 1 reel');
@@ -106,7 +121,7 @@ async function run() {
       below: t.dataset.belowLabel
     })));
     assert.equal(reelStates.length, 3);
-    const orderedNames = fs.readdirSync(path.join(ROOT, 'cards'))
+    const orderedNames = fs.readdirSync(path.join(ROOT, 'cards', '水果範例圖卡'))
       .filter(f => f.endsWith('.svg'))
       .sort((a, b) => a.localeCompare(b, 'zh-Hant'))
       .map(f => f.replace(/\.svg$/, ''));
@@ -191,7 +206,7 @@ async function run() {
     await page.waitForSelector('#winnerModal.is-open', { timeout: 9000 });
     await page.click('#btnCloseWinner');
 
-    // Open Advanced Settings -> Cards + Flip Card mode + folder upload (20 -> 21)
+    // Open Advanced Settings -> Cards + Flip Card mode + folder upload creates independent 'local' deck (1 card)
     await page.click('#btnOpenSettings');
     await page.click('[data-tab-btn="mode"]');
     await page.click('[data-target-mode="cards"]');
@@ -200,7 +215,9 @@ async function run() {
     await page.setInputFiles('#inputCardFiles', [path.join(ROOT, 'icon-192.png')]);
     await page.waitForTimeout(300);
     const pillCardsAfter = await page.textContent('#pillCards');
-    assert.ok(pillCardsAfter.includes('18 / 21'), 'Expected 18 / 21 cards, got ' + pillCardsAfter);
+    assert.ok(pillCardsAfter.includes('1 / 1'), 'Uploaded folder creates independent local deck (1 / 1), got ' + pillCardsAfter);
+    // Switch back to 水果範例圖卡 so remaining test draws cleanly
+    await page.click('#deckButtons button:has-text("水果範例圖卡")');
     await page.click('#btnCloseSettings');
 
     if (saveShots) {

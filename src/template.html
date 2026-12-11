@@ -38,6 +38,7 @@
       <div class="home-status-strip">
         <div class="pool-pills">
           <span id="pillModeSummary" class="pill">目前模式：趣味拉吧 ・ 圖卡</span>
+          <select id="selHomeDeck" class="select-inline pill-select" aria-label="切換獨立圖卡範例資料夾"></select>
           <span id="pillSeats" class="pill">座號待抽 30 / 30</span>
           <span id="pillCards" class="pill">圖卡待抽 20 / 20</span>
         </div>
@@ -172,6 +173,11 @@
 
       <!-- Tab 2: Cards -->
       <div class="tab-pane" data-tab-pane="cards">
+        <div class="section-card">
+          <h3 class="section-title">選擇獨立圖卡資料夾（範例卡組各自獨立）</h3>
+          <div id="deckButtons" class="preset-chips"></div>
+        </div>
+
         <div class="section-card">
           <div id="cardDropZone" class="drop-zone">
             <div style="font-weight:800;">📂 載入您資料夾內的全部圖卡</div>

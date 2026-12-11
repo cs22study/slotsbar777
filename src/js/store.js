@@ -9,17 +9,21 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (Security, Random) {
   'use strict';
 
-  const STORAGE_KEY = 'lucky_picker_state_v3';
+  const STORAGE_KEY = 'lucky_picker_state_v4';
   const MAX_HISTORY = 300;
   const MAX_UNDO = 30;
 
-  function createDefaultState(bundledCards) {
+  function createDefaultState(bundledCards, bundledDecks) {
     const initialCards = Array.isArray(bundledCards) ? bundledCards.map(normalizeCard).filter(Boolean) : [];
+    const firstDeckId = (Array.isArray(bundledDecks) && bundledDecks[0] && bundledDecks[0].id)
+      || (initialCards[0] && initialCards[0].deckId)
+      || 'default';
     return {
       version: 2,
       settings: {
         targetMode: 'cards',   // 'seats' | 'cards' | 'combo'
         drawStyle: 'slot',     // 'slot' | 'wheel' | 'card' | 'digital'
+        activeDeckId: firstDeckId,
         slotLayout: '3',       // '1' | '2' | '3' | 'triple'
         reelOrderMode: 'sequential', // 'sequential' | 'random'
         winnerDisplaySec: 5,   // 0 (manual) | 2 | 3 | 5 | 8 | 10 | 15
@@ -58,11 +62,14 @@
   function normalizeCard(raw) {
     if (!raw || typeof raw !== 'object') return null;
     if (!Security.isSafeImageDataUrl(raw.dataUrl)) return null;
+    const isLocal = raw.source === 'local';
     return {
       id: String(raw.id || ('card_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))),
+      deckId: String(raw.deckId || (isLocal ? 'local' : 'default')),
+      deckName: Security.sanitizeLabel(raw.deckName || (isLocal ? '自訂匯入資料夾' : '預設圖卡'), 48),
       name: Security.sanitizeLabel(raw.name || '未命名圖卡', 48),
       dataUrl: raw.dataUrl,
-      source: raw.source === 'local' ? 'local' : 'bundled',
+      source: isLocal ? 'local' : 'bundled',
       enabled: raw.enabled !== false,
       deletedAt: raw.deletedAt || null
     };
@@ -76,8 +83,9 @@
     const opts = options || {};
     const storage = opts.storage || (typeof localStorage !== 'undefined' ? localStorage : null);
     const bundledCards = Array.isArray(opts.bundledCards) ? opts.bundledCards : [];
+    const bundledDecks = Array.isArray(opts.bundledDecks) ? opts.bundledDecks : [];
 
-    let state = createDefaultState(bundledCards);
+    let state = createDefaultState(bundledCards, bundledDecks);
     const undoStack = [];
     const listeners = new Set();
 
@@ -108,7 +116,7 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return;
-        const def = createDefaultState(bundledCards);
+        const def = createDefaultState(bundledCards, bundledDecks);
         state.settings = Object.assign({}, def.settings, parsed.settings || {});
         if (parsed.seats && Array.isArray(parsed.seats.active)) {
           state.seats.active = parsed.seats.active.filter(n => Number.isInteger(n) && n >= 1 && n <= 99);
@@ -135,6 +143,8 @@
               if (sc.dataUrl === '__IDB__') {
                 merged.push({
                   id: String(sc.id),
+                  deckId: 'local',
+                  deckName: '自訂匯入資料夾',
                   name: Security.sanitizeLabel(sc.name, 48),
                   dataUrl: '__IDB__',
                   source: 'local',
@@ -186,8 +196,38 @@
       return state.seats.active.filter(n => !drawnSet.has(n));
     }
 
+    function getDecks() {
+      const map = new Map();
+      for (const bd of bundledDecks) {
+        map.set(bd.id, { id: bd.id, name: bd.name, source: 'bundled', count: 0 });
+      }
+      for (const c of state.cards.items) {
+        if (c.deletedAt || c.dataUrl === '__IDB__') continue;
+        if (!map.has(c.deckId)) {
+          map.set(c.deckId, { id: c.deckId, name: c.deckName || c.deckId, source: c.source, count: 0 });
+        }
+        map.get(c.deckId).count++;
+      }
+      return Array.from(map.values()).filter(d => d.count > 0 || d.source === 'bundled');
+    }
+
+    function setActiveDeck(deckId) {
+      const decks = getDecks();
+      if (!decks.some(d => d.id === deckId)) return false;
+      state.settings.activeDeckId = deckId;
+      save();
+      notify();
+      return true;
+    }
+
+    function getDeckCards(deckId) {
+      const targetId = deckId || state.settings.activeDeckId;
+      return state.cards.items.filter(c => c.deckId === targetId && !c.deletedAt && c.dataUrl !== '__IDB__');
+    }
+
     function getActiveCards() {
-      return state.cards.items.filter(c => !c.deletedAt && c.enabled && c.dataUrl !== '__IDB__');
+      const targetId = state.settings.activeDeckId;
+      return state.cards.items.filter(c => c.deckId === targetId && !c.deletedAt && c.enabled && c.dataUrl !== '__IDB__');
     }
 
     function getAvailableCards() {
@@ -272,9 +312,13 @@
     function addLocalCards(cardList) {
       const added = [];
       for (const raw of cardList) {
-        const norm = normalizeCard(Object.assign({}, raw, { source: 'local' }));
+        const norm = normalizeCard(Object.assign({}, raw, {
+          source: 'local',
+          deckId: 'local',
+          deckName: '自訂匯入資料夾'
+        }));
         if (!norm) continue;
-        // Deduplicate by exact name+size or replace existing local card with same name
+        // Deduplicate by exact name or replace existing local card with same name
         const existIdx = state.cards.items.findIndex(c => c.source === 'local' && c.name === norm.name && !c.deletedAt);
         if (existIdx !== -1) {
           norm.id = state.cards.items[existIdx].id;
@@ -285,6 +329,7 @@
         added.push(norm);
       }
       if (added.length > 0) {
+        state.settings.activeDeckId = 'local';
         save();
         notify();
       }
@@ -506,6 +551,9 @@
       canUndo: () => undoStack.length > 0,
       undo,
       getAvailableSeats,
+      getDecks,
+      setActiveDeck,
+      getDeckCards,
       getActiveCards,
       getAvailableCards,
       getTrashSummary,

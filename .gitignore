@@ -5,3 +5,4 @@ node_modules/
 Thumbs.db
 test-results/
 docs/images/tmp_*
+cards_raw_backup/

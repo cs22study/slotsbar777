@@ -343,6 +343,18 @@ button, input, select {
   font-weight: 600;
 }
 
+.pill-select {
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(79, 70, 229, 0.35);
+  background: rgba(79, 70, 229, 0.12);
+  color: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
 /* Wheel Stage */
 .stage-viewport {
   min-height: 360px;

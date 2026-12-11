@@ -97,6 +97,7 @@
         kind: 'seat',
         seat: num,
         id: 'seat_' + num,
+        shortLabel: String(num),
         label: num + ' 號',
         sublabel: '座號 #' + num
       }));
@@ -260,7 +261,8 @@
       for (const seatNum of s.seats.active) {
         const chip = document.createElement('button');
         chip.type = 'button';
-        chip.className = 'seat-chip' + (drawnSet.has(seatNum) ? ' is-drawn' : '');
+        const colorCls = drawnSet.has(seatNum) ? ' is-drawn' : (' seat-chip-colored seat-color-' + ((seatNum - 1) % 12));
+        chip.className = 'seat-chip' + colorCls;
         chip.textContent = String(seatNum);
         chip.title = '點擊將 ' + seatNum + ' 號移至軟刪除回收桶（請假/停用）';
         chip.addEventListener('click', () => {
@@ -502,10 +504,15 @@
       const box = document.createElement('div');
       box.className = 'winner-box is-rainbow-winner';
       if (seats[i] !== undefined) {
-        const sEl = document.createElement('div');
-        sEl.className = 'winner-seat-num';
-        sEl.textContent = seats[i] + ' 號';
-        box.appendChild(sEl);
+        const seatNum = seats[i];
+        const sBadge = document.createElement('div');
+        sBadge.className = 'winner-seat-badge seat-color-' + ((Math.abs(seatNum) - 1) % 12);
+        sBadge.textContent = String(seatNum);
+        const sCap = document.createElement('div');
+        sCap.className = 'winner-seat-num';
+        sCap.textContent = seatNum + ' 號';
+        box.appendChild(sBadge);
+        box.appendChild(sCap);
       }
       if (cards[i]) {
         const img = document.createElement('img');

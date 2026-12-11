@@ -116,6 +116,17 @@
       hasLandedResult = false;
     }
 
+    function getSeatColorClass(item) {
+      if (!item) return 'seat-color-0';
+      let n = Number.isInteger(item.seat) ? item.seat : NaN;
+      if (!Number.isFinite(n)) {
+        const m = String(item.shortLabel || item.label || '').match(/\d+/);
+        n = m ? parseInt(m[0], 10) : 1;
+      }
+      const idx = ((Math.abs(n) - 1) % 12 + 12) % 12;
+      return 'seat-color-' + idx;
+    }
+
     function makeCell(item) {
       const cell = document.createElement('div');
       cell.className = 'slot-cell';
@@ -126,17 +137,24 @@
         img.src = item.dataUrl;
         img.alt = Security.sanitizeLabel(item.label || '圖卡', 40);
         cell.appendChild(img);
+
+        const lbl = document.createElement('div');
+        lbl.className = 'slot-cell-label';
+        lbl.textContent = item.label || '';
+        cell.appendChild(lbl);
       } else {
         const numBadge = document.createElement('div');
-        numBadge.className = 'slot-cell-num';
-        numBadge.textContent = item ? (item.shortLabel || item.label || '★') : '★';
+        numBadge.className = 'slot-cell-num ' + getSeatColorClass(item);
+        const rawText = item ? (item.shortLabel || item.label || '★') : '★';
+        numBadge.textContent = String(rawText).replace(/\s*號$/, '');
         cell.appendChild(numBadge);
+
+        const lbl = document.createElement('div');
+        lbl.className = 'slot-cell-label';
+        lbl.textContent = item ? (item.label || '') : '';
+        cell.appendChild(lbl);
       }
 
-      const lbl = document.createElement('div');
-      lbl.className = 'slot-cell-label';
-      lbl.textContent = item ? (item.label || '') : '';
-      cell.appendChild(lbl);
       return cell;
     }
 

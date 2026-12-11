@@ -752,15 +752,51 @@ button, input, select {
 }
 
 .slot-cell-num {
-  width: 54px;
-  height: 54px;
+  width: 78px;
+  height: 78px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
   color: #fff;
   display: grid;
   place-items: center;
-  font-size: 1.25rem;
+  font-size: 2.25rem;
   font-weight: 900;
+  letter-spacing: -0.02em;
+  border: 3px solid rgba(255, 255, 255, 0.82);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.25), inset 0 2px 6px rgba(255, 255, 255, 0.35);
+}
+
+.slot-machine-wrap.is-two-reels .slot-cell-num {
+  width: 88px;
+  height: 88px;
+  font-size: 2.65rem;
+}
+
+.slot-machine-wrap.is-single-reel .slot-cell-num {
+  width: 106px;
+  height: 106px;
+  font-size: 3.3rem;
+}
+
+/* 12 Vibrant Distinct Seat Number Color Palettes */
+.seat-color-0  { background: linear-gradient(135deg, #ff5858, #e11d48); }
+.seat-color-1  { background: linear-gradient(135deg, #fb923c, #ea580c); }
+.seat-color-2  { background: linear-gradient(135deg, #fbbf24, #d97706); }
+.seat-color-3  { background: linear-gradient(135deg, #34d399, #059669); }
+.seat-color-4  { background: linear-gradient(135deg, #22d3ee, #0891b2); }
+.seat-color-5  { background: linear-gradient(135deg, #60a5fa, #2563eb); }
+.seat-color-6  { background: linear-gradient(135deg, #818cf8, #4f46e5); }
+.seat-color-7  { background: linear-gradient(135deg, #c084fc, #7e22ce); }
+.seat-color-8  { background: linear-gradient(135deg, #f472b6, #db2778); }
+.seat-color-9  { background: linear-gradient(135deg, #a3e635, #4d7c0f); }
+.seat-color-10 { background: linear-gradient(135deg, #f87171, #b91c1c); }
+.seat-color-11 { background: linear-gradient(135deg, #38bdf8, #0369a1); }
+
+.seat-chip.seat-chip-colored {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.55);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  font-size: 0.96rem;
 }
 
 .slot-cell-label {
@@ -1247,10 +1283,26 @@ button, input, select {
   background-size: 100% 100%, 300% 300%;
 }
 
+.winner-seat-badge {
+  width: 132px;
+  height: 132px;
+  margin: 4px auto 10px;
+  border-radius: 50%;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 3.6rem;
+  font-weight: 900;
+  border: 4px solid rgba(255, 255, 255, 0.85);
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.25);
+}
+
 .winner-seat-num {
-  font-size: 2.3rem;
+  font-size: 1.35rem;
   font-weight: 900;
   color: var(--primary);
+  margin-bottom: 6px;
 }
 
 .winner-card-img {
@@ -1391,6 +1443,21 @@ button, input, select {
     width: 28px;
     height: 28px;
     top: -16px;
+  }
+  .slot-cell-num {
+    width: 62px;
+    height: 62px;
+    font-size: 1.8rem;
+  }
+  .slot-machine-wrap.is-two-reels .slot-cell-num {
+    width: 72px;
+    height: 72px;
+    font-size: 2.1rem;
+  }
+  .slot-machine-wrap.is-single-reel .slot-cell-num {
+    width: 86px;
+    height: 86px;
+    font-size: 2.6rem;
   }
   .app-main {
     padding: 10px 10px calc(24px + env(safe-area-inset-bottom));

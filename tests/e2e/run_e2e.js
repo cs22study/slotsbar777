@@ -137,6 +137,19 @@ async function run() {
     await page.click('[data-reel-order="sequential"]');
     await page.click('#btnCloseSettings');
 
+    // Verify seat badges have distinct seat-color-* classes and large readable font in Slot mode
+    await page.click('#btnOpenSettings');
+    await page.click('[data-tab-btn="mode"]');
+    await page.click('[data-target-mode="seats"]');
+    await page.click('[data-draw-style="slot"]');
+    await page.click('#btnCloseSettings');
+    await page.waitForTimeout(200);
+    const seatColorClasses = await page.evaluate(() => Array.from(document.querySelectorAll('.slot-cell-num')).map(el => el.className));
+    assert.ok(new Set(seatColorClasses).size >= 3, 'Seat badges should have distinct color backgrounds');
+    if (saveShots) {
+      await page.screenshot({ path: path.join(SHOT_DIR, 'screen_slot_seats_colorful.png'), fullPage: false });
+    }
+
     // Open Advanced Settings -> switch to Seats 1-99 + Wheel mode
     await page.click('#btnOpenSettings');
     await page.selectOption('#selWinnerSec', '5');

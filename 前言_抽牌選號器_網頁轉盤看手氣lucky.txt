@@ -2,6 +2,7 @@
 
 你好，我是專案負責人。本專案為「抽牌選號器_網頁轉盤看手氣lucky」。
 本地專案路徑：D:\志松資料\GAS程式AI運用小松資料區cs22study\抽牌選號器_網頁轉盤看手氣lucky
+GitHub Repo: https://github.com/cs22study/slotsbar777
 
 
 請嚴格遵守本專案的 5 大系統開發原則：

@@ -230,7 +230,7 @@ async function main() {
             '• 超大圖卡一眼直覺讀字：滾軸採用中心放大焦點視窗，內建雙語圖卡以 96% 滿版高度呈現，英文單字清晰醒目，適合全班共讀。',
             '• 5 秒「慢 → 快 → 慢」流暢曲線與七彩中籤框：啟動緩慢加速、中段快轉、尾段慢速滑動停定，停定後以閃耀七彩框標示中籤圖卡並放大展示 5 秒（秒數可調）。',
             '• 內建三組獨立圖卡資料夾（預設 12 張雲端即開即用）：預設直接綁定「童小點地圖物品圖卡 (修12)（12 張精選雙語圖卡）」，並保留「水果範例圖卡（20 張）」與「童小點地圖物品圖卡（17 張）」可於 ⚙️ 設定切換。',
-            '• 支援 iPad Sideload `.ipa` 與單檔離線雙用：除單一 index.html 與 GitHub Pages PWA 外，專案內附 ios/ 原生 WKWebView 專案與 GitHub Actions macOS 自動建置流程，可產出 LuckySlotApp-iPad.ipa 側載安裝至 iPad。',
+            '• 支援 iPad `.ipa`、三星/Android `.apk` 與單檔離線多用：除單一 index.html 與 GitHub Pages PWA 外，專案內附 ios/（GitHub Actions 自動產出 LuckySlotApp-iPad.ipa 供 Sideloadly 側載）與 android/dist/LuckySlotApp-Android.apk（三星等 Android 平板直接安裝）。',
             '• 資安與防呆復原：XSS 過濾、軟刪除回收桶（隨時還原）、30 步 ↩️ 復原、CSV / JSON 匯出、選用 GAS 雲端白名單同步。'
           ]),
 

@@ -49,3 +49,6 @@
    - **一進 App 即是整個拉吧機**：移除頂部常駐 Header、狀態列與格數條，首頁僅留浮動右上角 **⚙️ 設定圖示**（所有格數切換 `1/2/3/三連`、圖卡資料夾切換、音效、重置、全螢幕與四分頁設定皆收整於此），讓紅金拉吧機佔滿 `100vw × 100dvh`。
    - **圖卡大幅放大直覺讀字**：滾軸視窗改為 `1.62×` 中心放大焦點視窗，並隱藏內建雙語圖卡下方重複檔名文字，使圖卡填滿 96% 滾軸格，於 iPad 橫式達 `260px+` 高度，英文單字清晰易讀。
    - **原生 iPad Sideload `.ipa` 專案與 CI 自動建置**：建立 `ios/LuckySlotApp/`（Swift `WKWebView` 離線全螢幕 App、`UIStatusBarHidden`、`UIRequiresFullScreen`、`project.yml`）與 `.github/workflows/build-ipa.yml`（推送至 GitHub `main` 後於免費 `macos-latest` Runner 自動編譯產出 `LuckySlotApp-iPad.ipa` 供 Sideloadly / AltStore 側載）。
+4. **三星 / Android 平板原生 `.apk` 建置與上架 (`android/` + `scripts/build_apk.js` + `.github/workflows/build-apk.yml`)**：
+   - 建立原生 Android `WebView` 沉浸全螢幕專案（`android/app/src/main/java/io/github/cs22study/luckyslot/MainActivity.java`、`AndroidManifest.xml`，支援 Android 7.0+ API 24–35、旋轉不重整、`<input type="file">` 批次選圖卡與 Web Audio 音效）。
+   - 完成 `scripts/build_apk.js`（使用 Android SDK `aapt2` + `javac` + `d8` + `zipalign` + `apksigner` 編譯並簽署 v1+v2+v3），產出可直接安裝於三星平板的 `android/dist/LuckySlotApp-Android.apk`（並新增 `.github/workflows/build-apk.yml` 自動建置）。

@@ -32,6 +32,9 @@
 # 重新掃描 cards/ 資料夾並打包單機 index.html
 npm run build
 
+# 打包三星 / Android 平板可安裝的已簽章 APK (android/dist/LuckySlotApp-Android.apk)
+npm run build:apk
+
 # 執行單元測試 (11 項)
 npm run test:unit
 

@@ -78,11 +78,11 @@ function scanCardDecks(cardsDir) {
   const decks = [];
   const allCards = [];
 
-  // Preferred display order: 水果範例圖卡 first, 童小點地圖物品圖卡 second, then any others sorted
+  // Preferred display order: 童小點地圖物品圖卡 (修12) first (default), 水果範例圖卡 second, 童小點地圖物品圖卡 (17) third
   const subdirs = entries
     .filter(e => e.isDirectory())
     .sort((a, b) => {
-      const priority = name => (name.includes('水果') ? 0 : name.includes('童小點') ? 1 : 2);
+      const priority = name => (name.includes('修12') ? 0 : name.includes('水果') ? 1 : name.includes('童小點') ? 2 : 3);
       const pa = priority(a.name);
       const pb = priority(b.name);
       return pa !== pb ? pa - pb : a.name.localeCompare(b.name, 'zh-Hant');

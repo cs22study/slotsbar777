@@ -62,7 +62,7 @@ const WORKFLOW_HTML = `<!DOCTYPE html>
       <div class="badge">STEP 2 設定與圖卡</div>
       <div class="icon">⚙️</div>
       <div class="title">進階設定與圖卡座號</div>
-      <div class="desc">首頁保持簡潔；點右上「<b>⚙️ 進階設定</b>」可匯入資料夾圖卡（內建 20 組雙語範例卡）或設定 <b>1–99 座號</b>。</div>
+      <div class="desc">預設直接綁定 <b>12 張童小點雲端圖卡</b>免重選；點「<b>⚙️ 進階設定</b>」可匯入自訂資料夾或設定 <b>1–99 座號</b>。</div>
       <div class="tags"><span class="tag">資料夾圖卡</span><span class="tag">座號 1-99</span><span class="tag">雙重配對</span></div>
     </div>
     <div class="arrow">➜</div>

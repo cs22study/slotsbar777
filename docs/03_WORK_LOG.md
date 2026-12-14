@@ -33,3 +33,19 @@
 7. **自動化測試**：
    - `tests/unit/*.test.js`：11 項單元測試全數通過。
    - `tests/e2e/run_e2e.js`：驗證 `file://` 單機啟動、預設 777 拉吧＋20 張水果圖卡、Desktop/iPad/iPhone 版面、1-99 座號、軟刪除還原、圖卡資料夾上傳、轉盤/翻牌/數位模式與實機截圖。
+
+## 2026-12-14
+### 完成項目
+1. **童小點闖關 3 張遊戲玩法圖卡與列印手冊 (`scripts/generate_gameplay_cards.js`)**：
+   - 依實機截圖與童小點教學情境製作 3 張 A4 橫式高解析玩法圖卡（`docs/images/gameplay_level1_1slot.png`、`gameplay_level2_2slots.png`、`gameplay_level3_3slots.png`）：
+     1. **第 1 關（1 格）**：唸出抽中的 1 個英文單字，使用童小點手把（點選積木方塊指令或把手搖控器）由指定區前往抽中的單字區。
+     2. **第 2 關（2 格）**：唸出抽中的 2 個英文單字，使用童小點手把（點選積木方塊指令或把手搖控器）由指定區依序前往抽中的 2 個單字區。
+     3. **第 3 關（3 格）**：唸出抽中的 3 個英文單字，使用童小點手把（點選積木方塊指令或把手搖控器）由指定區依序前往抽中的 3 個單字區。
+   - 同步產出可列印 3 頁 PDF (`docs/童小點闖關遊戲玩法_3關卡.pdf`) 與可編輯 Word 檔 (`docs/童小點闖關遊戲玩法_3關卡.docx`)，並於 `package.json` 新增 `npm run docs:gameplay` 指令。
+2. **iPad 全版面放大與「童小點 12 張圖卡」預設雲端資料夾綁定**：
+   - **版面全螢幕化放大**：移除 `.app-main.is-focused-home` (`760px`) 與 `.slot-machine-wrap` (`480px`) 窄框限制，改以動態 `clamp()` 搭配 `dvh`/`vw` 響應縮放，讓 1 格 / 2 格 / 3 格拉吧機於 iPad 橫式 (`1024×768`) 與直立 (`768×1024`) 皆佔滿全版面；強化 `html, body` 滿寬防側邊留白，並於頂部新增「⛶ 全螢幕」按鈕（含 iPad Safari 專用 CSS 沉浸全螢幕回退模式）。
+   - **12 張圖卡綁定雲端資料夾並設為預設**：納管 `cards/童小點地圖物品圖卡 (修12)/`（`01_Cake_蛋糕.webp`～`12_Dog_方塊小狗.webp`，重複 `(修)` 與壓縮檔軟備份移至 `cards_raw_backup/`），更新 `scripts/build_standalone.js` 排序權重與 `store.js` `deckSchemaVersion: 2` 自動遷移，使 GitHub Pages 開啟即預設直接抽用此 12 張圖卡，並將 `sw.js` 升級為 `lucky-picker-v2`（Network-First 導覽更新）。
+3. **純淨全版面拉吧 Kiosk 重構與原生 iPad `.ipa` Sideload 專案 (`ios/` + `.github/workflows/build-ipa.yml`)**：
+   - **一進 App 即是整個拉吧機**：移除頂部常駐 Header、狀態列與格數條，首頁僅留浮動右上角 **⚙️ 設定圖示**（所有格數切換 `1/2/3/三連`、圖卡資料夾切換、音效、重置、全螢幕與四分頁設定皆收整於此），讓紅金拉吧機佔滿 `100vw × 100dvh`。
+   - **圖卡大幅放大直覺讀字**：滾軸視窗改為 `1.62×` 中心放大焦點視窗，並隱藏內建雙語圖卡下方重複檔名文字，使圖卡填滿 96% 滾軸格，於 iPad 橫式達 `260px+` 高度，英文單字清晰易讀。
+   - **原生 iPad Sideload `.ipa` 專案與 CI 自動建置**：建立 `ios/LuckySlotApp/`（Swift `WKWebView` 離線全螢幕 App、`UIStatusBarHidden`、`UIRequiresFullScreen`、`project.yml`）與 `.github/workflows/build-ipa.yml`（推送至 GitHub `main` 後於免費 `macos-latest` Runner 自動編譯產出 `LuckySlotApp-iPad.ipa` 供 Sideloadly / AltStore 側載）。

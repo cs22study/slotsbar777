@@ -12,55 +12,25 @@
 /*INLINE_CSS*/
   </style>
 </head>
-<body>
+<body class="is-kiosk-app">
   <canvas id="confettiCanvas"></canvas>
 
-  <header class="app-header">
-    <div class="brand">
-      <div class="brand-logo" aria-hidden="true">🎪</div>
-      <div>
-        <h1 class="brand-title">魔法驚喜抽抽樂</h1>
-        <div class="brand-sub">趣味拉吧・幸運轉盤・翻牌選號｜離線跨裝置通用</div>
-      </div>
-    </div>
-    <div class="header-actions">
-      <button type="button" id="btnSound" class="btn btn-sm">🔊 音效開</button>
-      <button type="button" id="btnResetPool" class="btn btn-sm">🔄 重置</button>
-      <button type="button" id="btnOpenSettings" class="btn btn-primary btn-sm">
-        ⚙️ 進階設定 <span id="trashCountBadge" class="badge-count" style="display:none">0</span>
-      </button>
-    </div>
-  </header>
+  <!-- Floating Corner Settings Gear Button (All Settings & Controls Inside) -->
+  <button type="button" id="btnOpenSettings" class="floating-settings-btn" aria-label="進階設定" title="開啟設定與進階選項">
+    <span aria-hidden="true">⚙️</span>
+    <span id="trashCountBadge" class="badge-count floating-badge" style="display:none">0</span>
+  </button>
 
-  <main class="app-main is-focused-home">
-    <!-- Clean, Focused Center Draw Stage -->
-    <section class="panel stage-hero-panel" aria-label="抽籤主舞台">
-      <div class="home-status-strip">
-        <div class="pool-pills">
-          <span id="pillModeSummary" class="pill">目前模式：趣味拉吧 ・ 圖卡</span>
-          <select id="selHomeDeck" class="select-inline pill-select" aria-label="切換獨立圖卡範例資料夾"></select>
-          <span id="pillSeats" class="pill">座號待抽 30 / 30</span>
-          <span id="pillCards" class="pill">圖卡待抽 20 / 20</span>
-        </div>
-      </div>
-
-      <!-- Slot Machine View (Default Landing Page) -->
+  <main class="app-main is-focused-home is-kiosk-main">
+    <!-- Pure Full-Viewport Draw Stage -->
+    <section class="stage-hero-panel is-kiosk-stage" aria-label="抽籤主舞台">
+      <!-- Slot Machine View (Default Landing Page: 100% Full-Screen Slot Machine) -->
       <div id="stageSlot" class="stage-viewport">
-        <div class="slot-layout-bar" role="group" aria-label="拉吧並列格數">
-          <span class="slot-layout-label">抽籤格數：</span>
-          <button type="button" class="seg-btn" data-slot-layout="1">1 格</button>
-          <button type="button" class="seg-btn" data-slot-layout="2">2 格並列</button>
-          <button type="button" class="seg-btn is-active" data-slot-layout="3">3 格並列</button>
-          <button type="button" class="seg-btn" data-slot-layout="triple">三連驚喜</button>
-        </div>
-        <div id="slotStageBox" style="width:100%; display:flex; justify-content:center;"></div>
-        <div class="stage-cta-row">
-          <button type="button" id="btnStartSlot" data-draw-trigger class="btn btn-accent btn-lg">🎪 拉一下抽驚喜！</button>
-        </div>
+        <div id="slotStageBox" class="slot-stage-box"></div>
       </div>
 
       <!-- Wheel View -->
-      <div id="stageWheel" class="stage-viewport" style="display:none">
+      <div id="stageWheel" class="stage-viewport is-alt-stage" style="display:none">
         <div class="wheel-wrapper">
           <div id="wheelPointer" class="wheel-pointer" aria-hidden="true"></div>
           <canvas id="wheelCanvas" width="380" height="380" aria-label="幸運大轉盤"></canvas>
@@ -71,7 +41,7 @@
       </div>
 
       <!-- Card Flip View -->
-      <div id="stageCard" class="stage-viewport" style="display:none">
+      <div id="stageCard" class="stage-viewport is-alt-stage" style="display:none">
         <div id="cardDeckContainer" style="width:100%"></div>
         <div class="stage-cta-row">
           <button type="button" id="btnShuffleDeck" class="btn">🔀 洗牌特效</button>
@@ -80,7 +50,7 @@
       </div>
 
       <!-- Digital Slot View -->
-      <div id="stageDigital" class="stage-viewport" style="display:none">
+      <div id="stageDigital" class="stage-viewport is-alt-stage" style="display:none">
         <div id="digitalStageBox" style="width:100%; display:flex; justify-content:center;"></div>
         <div class="stage-cta-row">
           <button type="button" id="btnStartDigital" data-draw-trigger class="btn btn-primary btn-lg">⚡ 開始數位選號！</button>
@@ -93,8 +63,20 @@
   <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="modal-card settings-modal-card">
       <div class="modal-head">
-        <h2 id="settingsModalTitle" class="modal-title">⚙️ 進階設定與管理中心</h2>
-        <button type="button" id="btnCloseSettings" class="btn btn-sm">✕ 關閉</button>
+        <h2 id="settingsModalTitle" class="modal-title">⚙️ 設定與管理中心</h2>
+        <div class="settings-quick-actions">
+          <button type="button" id="btnFullscreen" class="btn btn-sm" title="切換全螢幕大畫面">⛶ 全螢幕</button>
+          <button type="button" id="btnSound" class="btn btn-sm">🔊 音效開</button>
+          <button type="button" id="btnResetPool" class="btn btn-sm">🔄 重置待抽池</button>
+          <button type="button" id="btnCloseSettings" class="btn btn-primary btn-sm">✕ 關閉</button>
+        </div>
+      </div>
+
+      <div class="settings-status-strip">
+        <span id="pillModeSummary" class="pill">目前模式：趣味拉吧 ・ 圖卡</span>
+        <select id="selHomeDeck" class="select-inline pill-select" aria-label="切換獨立圖卡範例資料夾"></select>
+        <span id="pillSeats" class="pill">座號待抽 30 / 30</span>
+        <span id="pillCards" class="pill">圖卡待抽 12 / 12</span>
       </div>
 
       <div class="tabs-nav settings-tabs-nav" role="tablist">
@@ -106,6 +88,16 @@
 
       <!-- Tab 1: Mode & Options -->
       <div class="tab-pane is-active" data-tab-pane="mode">
+        <div class="section-card">
+          <h3 class="section-title">拉吧抽籤格數</h3>
+          <div class="segmented-group" role="group" aria-label="拉吧並列格數">
+            <button type="button" class="seg-btn" data-slot-layout="1">1 格</button>
+            <button type="button" class="seg-btn" data-slot-layout="2">2 格並列</button>
+            <button type="button" class="seg-btn is-active" data-slot-layout="3">3 格並列</button>
+            <button type="button" class="seg-btn" data-slot-layout="triple">三連驚喜</button>
+          </div>
+        </div>
+
         <div class="section-card">
           <h3 class="section-title">抽取對象</h3>
           <div class="segmented-group" role="group" aria-label="抽取對象選擇">

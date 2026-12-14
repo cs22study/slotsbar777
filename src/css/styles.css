@@ -38,7 +38,10 @@
 html, body {
   margin: 0;
   padding: 0;
-  min-height: 100%;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  min-height: 100dvh;
   font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
   background-color: var(--bg);
   background-image: var(--bg-accent);
@@ -55,12 +58,13 @@ button, input, select {
   position: sticky;
   top: 0;
   z-index: 40;
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  gap: 8px;
+  padding: calc(7px + env(safe-area-inset-top)) 16px 7px;
   background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -199,19 +203,94 @@ button, input, select {
   align-items: start;
 }
 
-.app-main.is-focused-home {
-  max-width: 760px;
-  grid-template-columns: minmax(0, 1fr);
+body.is-kiosk-app {
+  background: radial-gradient(circle at 50% 22%, #312e81 0%, #1e1b4b 52%, #0f172a 100%);
 }
 
-.stage-hero-panel {
-  width: 100%;
+.floating-settings-btn {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  z-index: 60;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 1.45rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+  transition: transform 0.14s ease, background-color 0.14s ease;
 }
 
-.home-status-strip {
+.floating-settings-btn:hover {
+  transform: scale(1.06);
+  background: rgba(79, 70, 229, 0.9);
+}
+
+.floating-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+}
+
+.settings-quick-actions {
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.settings-status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
   margin-bottom: 12px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.app-main.is-focused-home.is-kiosk-main {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100dvh;
+  padding: calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.stage-hero-panel.is-kiosk-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.stage-viewport.is-alt-stage {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px 18px;
+}
+
+.slot-stage-box {
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
 }
 
 .settings-modal-card {
@@ -357,18 +436,20 @@ button, input, select {
 
 /* Wheel Stage */
 .stage-viewport {
-  min-height: 360px;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .wheel-wrapper {
   position: relative;
   width: 100%;
-  max-width: 420px;
+  max-width: min(560px, 64dvh);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -413,8 +494,8 @@ button, input, select {
 .flip-card-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 14px;
   perspective: 1000px;
 }
 
@@ -513,9 +594,9 @@ button, input, select {
 /* Digital Stage */
 .digital-board {
   width: 100%;
-  max-width: 440px;
-  padding: 20px;
-  border-radius: 22px;
+  max-width: min(760px, 100%);
+  padding: 26px;
+  border-radius: 24px;
   background: linear-gradient(145deg, #0f172a, #1e293b);
   border: 3px solid #334155;
   box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.5), 0 14px 30px rgba(15, 23, 42, 0.25);
@@ -532,21 +613,21 @@ button, input, select {
 }
 
 .digital-screen {
-  min-height: 220px;
+  min-height: clamp(260px, 44dvh, 420px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 14px;
   text-align: center;
-  padding: 16px;
+  padding: 20px;
   border-radius: 14px;
   background: radial-gradient(circle, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.92));
 }
 
 .digital-img-wrap {
-  width: 120px;
-  height: 120px;
+  width: clamp(140px, 24dvh, 220px);
+  height: clamp(140px, 24dvh, 220px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -596,9 +677,11 @@ button, input, select {
 }
 
 .slot-machine-wrap {
-  --slot-cell-h: 118px;
+  --slot-cell-h: clamp(148px, min(43dvh, 42vw), 390px);
   width: 100%;
-  max-width: 480px;
+  max-width: 100%;
+  height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -606,41 +689,45 @@ button, input, select {
 }
 
 .slot-machine-wrap.is-single-reel {
-  max-width: 340px;
-  --slot-cell-h: 144px;
+  max-width: min(860px, 100%);
+  --slot-cell-h: clamp(170px, min(46dvh, 72vw), 420px);
 }
 
 .slot-machine-wrap.is-two-reels {
-  max-width: 420px;
-  --slot-cell-h: 128px;
+  max-width: min(1180px, 100%);
+  --slot-cell-h: clamp(156px, min(44dvh, 56vw), 400px);
 }
 
 .slot-cabinet {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 14px 14px 12px;
-  border-radius: 22px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 10px;
+  border-radius: 24px;
   background: linear-gradient(160deg, #b91c1c, #7f1d1d 55%, #450a0a);
   border: 4px solid #f59e0b;
-  box-shadow: 0 16px 34px rgba(127, 29, 29, 0.35), inset 0 2px 10px rgba(255, 255, 255, 0.25);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 2px 10px rgba(255, 255, 255, 0.25);
 }
 
 .slot-cabinet.is-jackpot {
   border-color: #fde047;
-  box-shadow: 0 0 32px rgba(250, 204, 21, 0.65), inset 0 2px 12px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 38px rgba(250, 204, 21, 0.72), inset 0 2px 12px rgba(255, 255, 255, 0.35);
 }
 
 .slot-marquee {
+  flex: 0 0 auto;
   text-align: center;
-  margin-bottom: 10px;
-  padding: 6px 8px;
+  margin-bottom: 8px;
+  padding: 5px 54px 5px 12px;
   border-radius: 12px;
   background: linear-gradient(90deg, #1e1b4b, #312e81, #1e1b4b);
   border: 2px solid #fbbf24;
 }
 
 .slot-marquee-title {
-  font-size: 1rem;
+  font-size: clamp(1rem, 1.8vw, 1.45rem);
   font-weight: 900;
   letter-spacing: 0.06em;
   color: #fde047;
@@ -679,7 +766,12 @@ button, input, select {
 
 .slot-window-frame {
   position: relative;
-  padding: 10px 14px;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 12px;
   border-radius: 16px;
   background: #0f172a;
   border: 3px solid #cbd5e1;
@@ -691,10 +783,10 @@ button, input, select {
   left: 6px;
   right: 6px;
   top: 50%;
-  height: calc(var(--slot-cell-h) * 0.72);
+  height: calc(var(--slot-cell-h) * 0.94);
   transform: translateY(-50%);
-  border-top: 2px dashed rgba(250, 204, 21, 0.55);
-  border-bottom: 2px dashed rgba(250, 204, 21, 0.55);
+  border-top: 3px dashed rgba(250, 204, 21, 0.65);
+  border-bottom: 3px dashed rgba(250, 204, 21, 0.65);
   pointer-events: none;
   z-index: 4;
 }
@@ -704,9 +796,9 @@ button, input, select {
   top: 50%;
   transform: translateY(-50%);
   color: #facc15;
-  font-size: 0.9rem;
+  font-size: 1.15rem;
   font-weight: 900;
-  text-shadow: 0 0 8px rgba(250, 204, 21, 0.8);
+  text-shadow: 0 0 8px rgba(250, 204, 21, 0.85);
   z-index: 5;
   pointer-events: none;
 }
@@ -722,10 +814,10 @@ button, input, select {
 
 .slot-reel-window {
   position: relative;
-  height: calc(var(--slot-cell-h) * 2.15);
+  height: calc(var(--slot-cell-h) * 1.62);
   overflow: hidden;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #cbd5e1 0%, #ffffff 24%, #ffffff 76%, #cbd5e1 100%);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #cbd5e1 0%, #ffffff 18%, #ffffff 82%, #cbd5e1 100%);
   border: 2px solid #475569;
 }
 
@@ -734,14 +826,14 @@ button, input, select {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, transparent 28%, transparent 72%, rgba(15, 23, 42, 0.45) 100%);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.42) 0%, transparent 20%, transparent 80%, rgba(15, 23, 42, 0.42) 100%);
 }
 
 .slot-reel-track {
   display: flex;
   flex-direction: column;
   will-change: transform;
-  padding-top: calc(var(--slot-cell-h) * 0.575);
+  padding-top: calc(var(--slot-cell-h) * 0.31);
 }
 
 .slot-cell {
@@ -751,26 +843,36 @@ button, input, select {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 6px 4px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.35);
-  gap: 3px;
+  padding: 4px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+  gap: 2px;
+}
+
+.slot-cell.has-card-img {
+  padding: 3px;
+  gap: 0;
 }
 
 .slot-cell-img {
-  width: 68%;
-  height: 70%;
+  width: 96%;
+  height: 96%;
   object-fit: contain;
-  border-radius: 6px;
+  border-radius: 10px;
+}
+
+.slot-cell.has-raw-label .slot-cell-img {
+  width: 90%;
+  height: 82%;
 }
 
 .slot-cell-num {
-  width: 78px;
-  height: 78px;
+  width: calc(var(--slot-cell-h) * 0.66);
+  height: calc(var(--slot-cell-h) * 0.66);
   border-radius: 50%;
   color: #fff;
   display: grid;
   place-items: center;
-  font-size: 2.25rem;
+  font-size: calc(var(--slot-cell-h) * 0.3);
   font-weight: 900;
   letter-spacing: -0.02em;
   border: 3px solid rgba(255, 255, 255, 0.82);
@@ -779,15 +881,15 @@ button, input, select {
 }
 
 .slot-machine-wrap.is-two-reels .slot-cell-num {
-  width: 88px;
-  height: 88px;
-  font-size: 2.65rem;
+  width: calc(var(--slot-cell-h) * 0.68);
+  height: calc(var(--slot-cell-h) * 0.68);
+  font-size: calc(var(--slot-cell-h) * 0.32);
 }
 
 .slot-machine-wrap.is-single-reel .slot-cell-num {
-  width: 106px;
-  height: 106px;
-  font-size: 3.3rem;
+  width: calc(var(--slot-cell-h) * 0.72);
+  height: calc(var(--slot-cell-h) * 0.72);
+  font-size: calc(var(--slot-cell-h) * 0.34);
 }
 
 /* 12 Vibrant Distinct Seat Number Color Palettes */
@@ -812,7 +914,7 @@ button, input, select {
 }
 
 .slot-cell-label {
-  font-size: 0.72rem;
+  font-size: clamp(0.76rem, 1.3vw, 1.04rem);
   font-weight: 800;
   color: #0f172a;
   max-width: 100%;
@@ -822,20 +924,41 @@ button, input, select {
 }
 
 .slot-status-bar {
-  margin-top: 10px;
-  padding: 7px 10px;
-  border-radius: 10px;
+  flex: 0 0 auto;
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  color: #ffffff;
+  font-size: clamp(0.95rem, 1.7vw, 1.25rem);
+  font-weight: 900;
+  text-align: center;
+  border: 2px solid #fde047;
+  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.slot-arcade-spin-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.slot-arcade-spin-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.slot-arcade-spin-btn:disabled {
   background: #0f172a;
   color: #fde047;
-  font-size: 0.84rem;
-  font-weight: 800;
-  text-align: center;
-  border: 1px solid rgba(250, 204, 21, 0.4);
+  border-color: rgba(250, 204, 21, 0.45);
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
 /* 3D Dynamic Mechanical Pull Lever */
 .slot-lever-mount {
-  flex: 0 0 54px;
+  flex: 0 0 68px;
   display: flex;
   align-items: center;
   position: relative;
@@ -844,9 +967,9 @@ button, input, select {
 }
 
 .slot-lever-joint {
-  width: 12px;
-  height: 54px;
-  border-radius: 0 6px 6px 0;
+  width: 14px;
+  height: 68px;
+  border-radius: 0 8px 8px 0;
   background: linear-gradient(180deg, #fbbf24, #b45309 55%, #78350f);
   border: 2px solid #fef08a;
   border-left: none;
@@ -855,17 +978,17 @@ button, input, select {
 
 .slot-lever-btn {
   position: relative;
-  width: 46px;
-  height: 174px;
+  width: 56px;
+  height: clamp(190px, 32dvh, 280px);
   border: 2px solid #cbd5e1;
-  border-radius: 18px;
+  border-radius: 22px;
   background: linear-gradient(145deg, #64748b 0%, #334155 48%, #0f172a 100%);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding: 10px 4px;
+  padding: 12px 4px;
   box-shadow:
     8px 14px 24px rgba(15, 23, 42, 0.45),
     3px 4px 8px rgba(0, 0, 0, 0.35),
@@ -920,11 +1043,11 @@ button, input, select {
 
 .slot-lever-arm {
   position: absolute;
-  bottom: 38px;
+  bottom: 42px;
   left: 50%;
-  width: 12px;
-  height: 108px;
-  margin-left: -6px;
+  width: 14px;
+  height: clamp(114px, 21dvh, 195px);
+  margin-left: -7px;
   border-radius: 8px;
   background: linear-gradient(90deg, #64748b 0%, #e2e8f0 32%, #ffffff 50%, #94a3b8 75%, #475569 100%);
   box-shadow: 3px 6px 10px rgba(0, 0, 0, 0.45);
@@ -950,13 +1073,13 @@ button, input, select {
 }
 
 .slot-lever-knob {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: radial-gradient(circle at 30% 26%, #ffffff 0%, #fecaca 14%, #ef4444 45%, #b91c1c 78%, #7f1d1d 100%);
   border: 2px solid rgba(255, 255, 255, 0.85);
   position: absolute;
-  top: -22px;
+  top: -26px;
   left: 50%;
   transform: translateX(-50%);
   box-shadow:
@@ -1319,20 +1442,20 @@ button, input, select {
 
 .winner-card-img {
   width: 100%;
-  max-height: 280px;
+  max-height: clamp(280px, 56dvh, 520px);
   object-fit: contain;
-  border-radius: 12px;
-  margin-bottom: 8px;
+  border-radius: 14px;
+  margin-bottom: 10px;
 }
 
 .modal-spotlight-backdrop {
-  background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(3px);
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
 }
 
 .winner-modal-card {
-  max-width: 680px;
-  background: rgba(255, 255, 255, 0.94);
+  max-width: min(94vw, 1020px);
+  background: rgba(255, 255, 255, 0.96);
   animation: winnerZoomIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1410,11 +1533,22 @@ button, input, select {
 #confettiCanvas {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   z-index: 95;
 }
 
 /* Responsive iPad / Mobile */
+@media (orientation: portrait) and (min-width: 521px) {
+  .slot-reel-window {
+    height: calc(var(--slot-cell-h) * 2.38);
+  }
+  .slot-reel-track {
+    padding-top: calc(var(--slot-cell-h) * 0.69);
+  }
+}
+
 @media (max-width: 960px) {
   .app-main {
     grid-template-columns: minmax(0, 1fr);
@@ -1422,21 +1556,34 @@ button, input, select {
 }
 
 @media (max-width: 520px) {
-  .slot-machine-wrap {
-    --slot-cell-h: 92px;
+  .slot-machine-wrap,
+  .slot-machine-wrap.is-single-reel,
+  .slot-machine-wrap.is-two-reels {
+    --slot-cell-h: clamp(120px, min(36dvh, 40vw), 195px);
+    height: calc(100dvh - 14px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     gap: 5px;
+  }
+  .floating-settings-btn {
+    width: 42px;
+    height: 42px;
+    font-size: 1.2rem;
+    top: calc(8px + env(safe-area-inset-top));
+    right: 8px;
   }
   .slot-cabinet {
-    padding: 10px 8px 8px;
+    padding: 8px 8px 8px;
+  }
+  .slot-marquee {
+    padding: 4px 46px 4px 8px;
   }
   .slot-window-frame {
-    padding: 8px 10px;
+    padding: 6px 8px;
   }
   .slot-reels-row {
-    gap: 5px;
+    gap: 4px;
   }
   .slot-lever-mount {
-    flex: 0 0 44px;
+    flex: 0 0 42px;
     margin-left: -8px;
   }
   .slot-lever-joint {
@@ -1444,10 +1591,12 @@ button, input, select {
     height: 44px;
   }
   .slot-lever-btn {
-    width: 36px;
+    width: 34px;
     height: 144px;
   }
   .slot-lever-arm {
+    width: 10px;
+    margin-left: -5px;
     height: 86px;
     bottom: 34px;
   }
@@ -1471,8 +1620,10 @@ button, input, select {
     height: 86px;
     font-size: 2.6rem;
   }
-  .app-main {
-    padding: 10px 10px calc(24px + env(safe-area-inset-bottom));
+  .app-main,
+  .app-main.is-focused-home,
+  .app-main.is-focused-home.is-kiosk-main {
+    padding: calc(4px + env(safe-area-inset-top)) 6px calc(8px + env(safe-area-inset-bottom));
   }
   .app-header {
     padding: calc(8px + env(safe-area-inset-top)) 10px 8px;

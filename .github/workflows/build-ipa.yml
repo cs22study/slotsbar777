@@ -1,0 +1,91 @@
+name: Build iPad Sideload IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies and build standalone index.html
+        run: |
+          npm ci
+          npm run build
+
+      - name: Stage Web assets and iOS AppIcon
+        run: |
+          mkdir -p ios/LuckySlotApp/Web
+          cp index.html ios/LuckySlotApp/Web/index.html
+          mkdir -p ios/LuckySlotApp/Assets.xcassets/AppIcon.appiconset
+          mkdir -p ios/LuckySlotApp/Assets.xcassets/LaunchBg.colorset
+          sips -z 1024 1024 icon-512.png --out ios/LuckySlotApp/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+          cat > ios/LuckySlotApp/Assets.xcassets/AppIcon.appiconset/Contents.json <<'EOF'
+          {
+            "images": [
+              {
+                "filename": "icon-1024.png",
+                "idiom": "universal",
+                "platform": "ios",
+                "size": "1024x1024"
+              }
+            ],
+            "info": { "author": "xcode", "version": 1 }
+          }
+          EOF
+          cat > ios/LuckySlotApp/Assets.xcassets/Contents.json <<'EOF'
+          { "info": { "author": "xcode", "version": 1 } }
+          EOF
+          cat > ios/LuckySlotApp/Assets.xcassets/LaunchBg.colorset/Contents.json <<'EOF'
+          {
+            "colors": [
+              {
+                "color": {
+                  "color-space": "srgb",
+                  "components": { "alpha": "1.000", "blue": "0.165", "green": "0.090", "red": "0.059" }
+                },
+                "idiom": "universal"
+              }
+            ],
+            "info": { "author": "xcode", "version": 1 }
+          }
+          EOF
+
+      - name: Install XcodeGen and generate Xcode project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+
+      - name: Build unsigned Release archive and package IPA for Sideloadly / AltStore
+        run: |
+          cd ios
+          xcodebuild \
+            -project LuckySlotApp.xcodeproj \
+            -scheme LuckySlotApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+          mkdir -p dist/Payload
+          cp -R build/Build/Products/Release-iphoneos/LuckySlotApp.app dist/Payload/
+          cd dist
+          zip -r -y LuckySlotApp-iPad.ipa Payload
+
+      - name: Upload Sideloadable IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LuckySlotApp-iPad-ipa
+          path: ios/dist/LuckySlotApp-iPad.ipa
+          retention-days: 90

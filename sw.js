@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lucky-picker-v1';
+const CACHE_NAME = 'lucky-picker-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -23,7 +23,21 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  const req = event.request;
+  const isNav = req.mode === 'navigate' || req.url.endsWith('/') || req.url.endsWith('/index.html');
+  if (isNav) {
+    event.respondWith(
+      fetch(req).then(res => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(req))
+    );
+    return;
+  }
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request))
+    caches.match(req).then(cached => cached || fetch(req))
   );
 });

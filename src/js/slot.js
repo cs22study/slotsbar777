@@ -132,16 +132,20 @@
       cell.className = 'slot-cell';
 
       if (item && item.dataUrl && Security.isSafeImageDataUrl(item.dataUrl)) {
+        cell.classList.add('has-card-img');
         const img = document.createElement('img');
         img.className = 'slot-cell-img';
         img.src = item.dataUrl;
         img.alt = Security.sanitizeLabel(item.label || '圖卡', 40);
         cell.appendChild(img);
 
-        const lbl = document.createElement('div');
-        lbl.className = 'slot-cell-label';
-        lbl.textContent = item.label || '';
-        cell.appendChild(lbl);
+        if (item.showRawLabel !== false) {
+          cell.classList.add('has-raw-label');
+          const lbl = document.createElement('div');
+          lbl.className = 'slot-cell-label';
+          lbl.textContent = item.label || '';
+          cell.appendChild(lbl);
+        }
       } else {
         const numBadge = document.createElement('div');
         numBadge.className = 'slot-cell-num ' + getSeatColorClass(item);
@@ -245,11 +249,20 @@
       windowFrame.appendChild(reelsRowEl);
       cabinet.appendChild(windowFrame);
 
-      statusBanner = document.createElement('div');
-      statusBanner.className = 'slot-status-bar';
+      statusBanner = document.createElement('button');
+      statusBanner.type = 'button';
+      statusBanner.id = 'btnStartSlot';
+      statusBanner.setAttribute('data-draw-trigger', '');
+      statusBanner.className = 'slot-status-bar slot-arcade-spin-btn';
+      statusBanner.disabled = !hasPool;
       statusBanner.textContent = hasPool
-        ? ('拉下右側立體拉桿或點下方按鈕（目前：' + (orderMode === 'random' ? '隨機排列' : '循序排列') + '）')
-        : '請先到「進階設定」設定座號或匯入圖卡！';
+        ? '🎪 拉一下抽驚喜！（點此或拉右側拉桿）'
+        : '請先點右上角「⚙️」設定座號或匯入圖卡！';
+      statusBanner.addEventListener('click', () => {
+        if (!isSpinning && hasPool && typeof opts.onPull === 'function') {
+          opts.onPull();
+        }
+      });
       cabinet.appendChild(statusBanner);
 
       // 3D Mechanical Pull Lever Assembly (Right Side)
@@ -335,7 +348,10 @@
         }, 560);
       }
       if (machineEl) machineEl.classList.add('is-spinning');
-      if (statusBanner) statusBanner.textContent = '✨ 慢慢啟動 → 加速旋轉 → 緩慢停定中…';
+      if (statusBanner) {
+        statusBanner.disabled = true;
+        statusBanner.textContent = '✨ 慢慢啟動 → 加速旋轉 → 緩慢停定中…';
+      }
 
       const cellH = measureCellHeight(reelTrackEls[0]);
       const baseDurations = reelCount === 1
@@ -387,7 +403,7 @@
           if (progress < 1) {
             rafIds[r] = requestAnimationFrame(animateReel);
           } else {
-            track.style.transform = 'translateY(' + targetOffsetY + 'px)';
+            track.style.transform = 'translateY(calc(-' + (totalCells - 2) + ' * var(--slot-cell-h, ' + cellH + 'px)))';
             track.dataset.landedLabel = built.center.label || '';
             track.dataset.aboveLabel = built.above.label || '';
             track.dataset.belowLabel = built.below.label || '';
@@ -405,10 +421,11 @@
               }
               if (leverBtn) leverBtn.disabled = false;
               if (statusBanner) {
+                statusBanner.disabled = false;
                 const labels = targetItems.slice(0, reelCount).map(it => it.label).join(' ｜ ');
                 statusBanner.textContent = layout === 'triple'
-                  ? ('🌈 三連驚喜中籤！【' + (targetItems[0] ? targetItems[0].label : '') + '】')
-                  : ('🌈 恭喜中籤：' + labels);
+                  ? ('🌈 三連驚喜：【' + (targetItems[0] ? targetItems[0].label : '') + '】（點此再抽）')
+                  : ('🌈 恭喜中籤：' + labels + '（點此再抽）');
               }
               if (typeof cb.onDone === 'function') cb.onDone();
             }

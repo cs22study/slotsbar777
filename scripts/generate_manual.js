@@ -226,11 +226,11 @@ async function main() {
             ]
           }),
           makeCallout('📌 系統核心特色一覽', [
-            '• 簡潔首頁設計：開啟首頁即專注呈現「趣味拉吧」舞台與「1 格 / 2 格並列 / 3 格並列 / 三連驚喜」切換；其餘設定皆收整於「⚙️ 進階設定」中心。',
+            '• 一進 App 即是整個拉吧機：首頁移除頂部工具列與多餘外框，讓趣味拉吧機台直接佔滿整個 iPad / 電腦螢幕；所有設定（1/2/3 格切換、資料夾、音效、重置、全螢幕與進階選項）統一收錄於右上角浮動「⚙️ 設定圖示」。',
+            '• 超大圖卡一眼直覺讀字：滾軸採用中心放大焦點視窗，內建雙語圖卡以 96% 滿版高度呈現，英文單字清晰醒目，適合全班共讀。',
             '• 5 秒「慢 → 快 → 慢」流暢曲線與七彩中籤框：啟動緩慢加速、中段快轉、尾段慢速滑動停定，停定後以閃耀七彩框標示中籤圖卡並放大展示 5 秒（秒數可調）。',
-            '• 內建兩組獨立範例圖卡資料夾：含「水果範例圖卡（20 張）」與「童小點地圖物品圖卡（17 張裁切＋中英雙語標註）」，可一鍵切換，亦支援自訂資料夾圖片。',
-            '• 單檔離線執行：整套系統封裝於單一 index.html，無須網路或伺服器，雙擊即可在電腦、iPad、iPhone、Android 使用。',
-            '• 彈性座號 1–99 與四大抽牌樣式：支援座號 1-99 跳號範圍，並可在「進階設定」切換 🎪 趣味拉吧、🎡 幸運轉盤、🃏 3D 翻牌、⚡ 數位滾輪。',
+            '• 內建三組獨立圖卡資料夾（預設 12 張雲端即開即用）：預設直接綁定「童小點地圖物品圖卡 (修12)（12 張精選雙語圖卡）」，並保留「水果範例圖卡（20 張）」與「童小點地圖物品圖卡（17 張）」可於 ⚙️ 設定切換。',
+            '• 支援 iPad Sideload `.ipa` 與單檔離線雙用：除單一 index.html 與 GitHub Pages PWA 外，專案內附 ios/ 原生 WKWebView 專案與 GitHub Actions macOS 自動建置流程，可產出 LuckySlotApp-iPad.ipa 側載安裝至 iPad。',
             '• 資安與防呆復原：XSS 過濾、軟刪除回收桶（隨時還原）、30 步 ↩️ 復原、CSV / JSON 匯出、選用 GAS 雲端白名單同步。'
           ]),
 
@@ -252,9 +252,9 @@ async function main() {
           pText('提示：若您將個人圖卡打包進 index.html（詳見第四章），只要傳送這「單一個 index.html 檔案」給平板或手機，即可 100% 離線使用所有圖卡，完全不需要額外資料夾！'),
 
           // Section 3: Focused Homepage & Advanced Settings
-          pHeading('三、簡潔首頁設計與「⚙️ 進階設定」管理中心', HeadingLevel.HEADING_1),
-          pText('開啟 index.html 後首頁保持極簡清爽，中央僅呈現「趣味拉吧」抽籤舞台與「1 格 / 2 格並列 / 3 格並列 / 三連驚喜」快速切換列；點擊右上角「⚙️ 進階設定」即可開啟完整的四分頁管理中心（模式與參數、圖卡資料夾、座號 1–99、紀錄與復原）。'),
-          ...pImageBlock('screen_desktop_slot.png', 550, '圖 2：簡潔首頁舞台 — 趣味拉吧與獨立圖卡資料夾切換（水果範例 20 張 / 童小點地圖物品 17 張）'),
+          pHeading('三、純全版面拉吧首頁與右上角「⚙️ 設定圖示」', HeadingLevel.HEADING_1),
+          pText('一進入 App 即呈現佔滿螢幕的「趣味拉吧」機台，圖卡以超大滿版比例顯示英文單字與插畫，學生一眼即可直覺唸讀；點擊右上角浮動「⚙️ 設定圖示」，即可開啟設定與管理中心調整拉吧格數（1 格 / 2 格並列 / 3 格並列 / 三連驚喜）、切換圖卡資料夾、開關音效、重置待抽池、全螢幕或管理 1–99 座號。'),
+          ...pImageBlock('screen_desktop_slot.png', 550, '圖 2：一進畫面即為全版面拉吧舞台 — 超大圖卡清晰顯示英文單字與中文'),
           ...pImageBlock('screen_map_deck_slot.png', 540, '圖 3：切換至獨立資料夾「童小點地圖物品圖卡（17 張）」之拉吧實機畫面'),
           ...pImageBlock('screen_slot_seats_colorful.png', 540, '圖 4：座號模式（1-99）於趣味拉吧中之 12 色高對比大型數字徽章顯示'),
           ...pImageBlock('screen_advanced_settings.png', 540, '圖 5：進階設定與管理中心（含抽取對象、樣式切換、放大秒數、資料夾圖卡、座號 1-99 與紀錄復原）'),
@@ -267,7 +267,7 @@ async function main() {
 
           // Section 4: Folder Cards
           pHeading('四、獨立圖卡資料夾（水果範例 / 童小點地圖物品）與自訂匯入教學', HeadingLevel.HEADING_1),
-          pText('專案 cards/ 內建兩組完全獨立的雙語範例資料夾：「cards/水果範例圖卡/（20 張）」與「cards/童小點地圖物品圖卡/（17 張已裁切並加註英文單字與繁體中文名稱）」，您可直接在首頁狀態列或進階設定一鍵切換，亦支援透過以下三種路徑匯入自己的圖卡資料夾：'),
+          pText('專案 cards/ 內建三組完全獨立的雙語資料夾：「cards/童小點地圖物品圖卡 (修12)/（預設 12 張，GitHub Pages 開啟即用）」、「cards/水果範例圖卡/（20 張）」與「cards/童小點地圖物品圖卡/（17 張）」，您可直接在首頁狀態列或進階設定一鍵切換，亦支援透過以下三種路徑匯入自己的圖卡資料夾：'),
           ...pImageBlock('folder_cards_flow.png', 560, '圖 5：資料夾圖卡匯入三路徑操作圖解（支援 PNG / JPG / WebP / GIF / SVG）'),
           pBullet('路徑 A（事前打包，最適合平板離線單檔）：', '將圖檔全部放進專案 cards/ 資料夾，執行 npm run build，即可全部封裝進 index.html。'),
           pBullet('路徑 B（電腦 / Android 網頁直讀資料夾）：', '點「🖼️ 圖卡資料夾」分頁 ➜「📁 選取整個資料夾」，一次挑選目標資料夾，或直接把多張圖卡拖曳至虛線框內。'),
@@ -288,10 +288,11 @@ async function main() {
           ...pImageBlock('screen_digital_dark.png', 540, '圖 8：雙重配對 ＋ 數位滾輪 ＋ 夜間深色主題畫面'),
 
           // Section 6: Mobile / iPad / iPhone Views
-          pHeading('六、iPad 與 iPhone 實機響應式介面展示', HeadingLevel.HEADING_1),
-          pText('本工具針對觸控操作與蘋果螢幕安全區 (Safe Area) 最佳化，所有按鈕均達 40px 以上觸控標準，絕無水平跑版：'),
-          ...pImageBlock('screen_ipad_portrait.png', 360, '圖 9：Apple iPad (768×1024) 簡潔首頁直立畫面'),
-          ...pImageBlock('screen_iphone_portrait.png', 250, '圖 10：Apple iPhone (390×844) 簡潔首頁直立畫面'),
+          pHeading('六、iPad 全版面與 iPhone 實機響應式介面展示', HeadingLevel.HEADING_1),
+          pText('本工具針對 Apple iPad 橫直式大版面與觸控螢幕安全區 (Safe Area) 最佳化，拉吧機可自動填滿平板畫面並支援「⛶ 全螢幕」一鍵沉浸顯示，所有按鈕均達 40px 以上觸控標準且絕無水平跑版：'),
+          ...pImageBlock('screen_ipad_landscape.png', 540, '圖 9：Apple iPad 橫式 (1024×768) 全版面沉浸拉吧畫面'),
+          ...pImageBlock('screen_ipad_portrait.png', 360, '圖 10：Apple iPad 直立 (768×1024) 全版面拉吧畫面'),
+          ...pImageBlock('screen_iphone_portrait.png', 250, '圖 11：Apple iPhone (390×844) 首頁直立畫面'),
 
           // Section 7: Soft Delete, Backup & GAS
           pHeading('七、軟刪除復原、歷史匯出與雲端白名單同步', HeadingLevel.HEADING_1),

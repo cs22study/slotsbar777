@@ -15,28 +15,44 @@ function createMemStorage() {
   };
 }
 
-test('store separates independent card decks and draws without replacement', () => {
+test('store separates independent card decks, defaults to 12-card deck, and draws without replacement', () => {
   const storage = createMemStorage();
   const scanned = scanCardDecks(path.resolve(__dirname, '../../cards'));
-  assert.equal(scanned.decks.length, 2, 'Should have 2 independent bundled card decks');
-  assert.equal(scanned.decks[0].id, '水果範例圖卡');
-  assert.equal(scanned.decks[0].count, 20);
-  assert.equal(scanned.decks[1].id, '童小點地圖物品圖卡');
-  assert.equal(scanned.decks[1].count, 17);
+  assert.equal(scanned.decks.length, 3, 'Should have 3 independent bundled card decks');
+  assert.equal(scanned.decks[0].id, '童小點地圖物品圖卡 (修12)');
+  assert.equal(scanned.decks[0].count, 12);
+  assert.equal(scanned.decks[1].id, '水果範例圖卡');
+  assert.equal(scanned.decks[1].count, 20);
+  assert.equal(scanned.decks[2].id, '童小點地圖物品圖卡');
+  assert.equal(scanned.decks[2].count, 17);
 
   const store = StoreLib.createStore({ storage, bundledDecks: scanned.decks, bundledCards: scanned.cards });
   assert.equal(store.getState().settings.drawStyle, 'slot');
   assert.equal(store.getState().settings.targetMode, 'cards');
-  assert.equal(store.getState().settings.activeDeckId, '水果範例圖卡');
-  assert.equal(store.getActiveCards().length, 20);
+  assert.equal(store.getState().settings.activeDeckId, '童小點地圖物品圖卡 (修12)');
+  assert.equal(store.getActiveCards().length, 12);
 
   assert.equal(store.setActiveDeck('童小點地圖物品圖卡'), true);
   assert.equal(store.getActiveCards().length, 17);
   assert.equal(store.setActiveDeck('水果範例圖卡'), true);
   assert.equal(store.getActiveCards().length, 20);
+  assert.equal(store.setActiveDeck('童小點地圖物品圖卡 (修12)'), true);
+  assert.equal(store.getActiveCards().length, 12);
   assert.equal(store.getState().settings.slotLayout, '3');
   assert.equal(store.getState().settings.drawCount, 3);
   assert.equal(store.getState().settings.winnerDisplaySec, 5);
+
+  // Legacy storage without deckSchemaVersion upgrades to 12-card default once
+  const legacyStorage = createMemStorage();
+  legacyStorage.setItem('lucky_picker_state_v4', JSON.stringify({
+    settings: { activeDeckId: '水果範例圖卡' }
+  }));
+  const migratedStore = StoreLib.createStore({ storage: legacyStorage, bundledDecks: scanned.decks, bundledCards: scanned.cards });
+  assert.equal(migratedStore.getState().settings.activeDeckId, '童小點地圖物品圖卡 (修12)');
+  assert.equal(migratedStore.getState().settings.deckSchemaVersion, 2);
+  migratedStore.setActiveDeck('水果範例圖卡');
+  const persistedStore = StoreLib.createStore({ storage: legacyStorage, bundledDecks: scanned.decks, bundledCards: scanned.cards });
+  assert.equal(persistedStore.getState().settings.activeDeckId, '水果範例圖卡');
 
   store.updateSettings({ targetMode: 'seats', drawCount: 1 });
   store.setSeatRange(1, 5);

@@ -24,6 +24,7 @@
         targetMode: 'cards',   // 'seats' | 'cards' | 'combo'
         drawStyle: 'slot',     // 'slot' | 'wheel' | 'card' | 'digital'
         activeDeckId: firstDeckId,
+        deckSchemaVersion: 2,
         slotLayout: '3',       // '1' | '2' | '3' | 'triple'
         reelOrderMode: 'sequential', // 'sequential' | 'random'
         winnerDisplaySec: 5,   // 0 (manual) | 2 | 3 | 5 | 8 | 10 | 15
@@ -118,6 +119,11 @@
         if (!parsed || typeof parsed !== 'object') return;
         const def = createDefaultState(bundledCards, bundledDecks);
         state.settings = Object.assign({}, def.settings, parsed.settings || {});
+        const prevDeckVer = parsed.settings && parsed.settings.deckSchemaVersion;
+        if (prevDeckVer !== 2) {
+          state.settings.activeDeckId = def.settings.activeDeckId;
+          state.settings.deckSchemaVersion = 2;
+        }
         if (parsed.seats && Array.isArray(parsed.seats.active)) {
           state.seats.active = parsed.seats.active.filter(n => Number.isInteger(n) && n >= 1 && n <= 99);
           state.seats.drawn = Array.isArray(parsed.seats.drawn) ? parsed.seats.drawn.filter(n => Number.isInteger(n) && n >= 1 && n <= 99) : [];
@@ -172,6 +178,13 @@
             gasUrl: Security.isValidGasUrl(parsed.cloud.gasUrl) ? parsed.cloud.gasUrl : '',
             allowedSpreadsheetIds: Array.isArray(parsed.cloud.allowedSpreadsheetIds) ? parsed.cloud.allowedSpreadsheetIds : []
           };
+        }
+        const validDecks = getDecks();
+        if (!validDecks.some(d => d.id === state.settings.activeDeckId)) {
+          state.settings.activeDeckId = def.settings.activeDeckId;
+        }
+        if (prevDeckVer !== 2) {
+          save();
         }
       } catch (_) {}
     }

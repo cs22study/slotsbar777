@@ -55,7 +55,7 @@ async function run() {
     const slotVisible = await page.isVisible('#stageSlot');
     assert.equal(slotVisible, true, 'Default startup page should be the Slot stage');
     const pillCardsInit = await page.textContent('#pillCards');
-    assert.ok(pillCardsInit.includes('20 / 20'), 'Expected 20 / 20 cards on startup, got ' + pillCardsInit);
+    assert.ok(pillCardsInit.includes('12 / 12'), 'Expected 12 / 12 default cards on startup, got ' + pillCardsInit);
 
     const overflowDesktop = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     assert.equal(overflowDesktop, false, 'Desktop should have no horizontal overflow');
@@ -64,8 +64,11 @@ async function run() {
       await page.screenshot({ path: path.join(SHOT_DIR, 'screen_desktop_slot.png'), fullPage: false });
     }
 
-    // Test switching independent card folder: 水果範例圖卡 (20) -> 童小點地圖物品圖卡 (17) -> back to 水果範例圖卡
+    // Open Settings Gear -> test switching independent card folders & slot layouts
+    await page.click('#btnOpenSettings');
+    await page.waitForSelector('#settingsModal.is-open');
     const deckOptions = await page.locator('#selHomeDeck option').allTextContents();
+    assert.ok(deckOptions.some(t => t.includes('童小點地圖物品圖卡 (修12) (12)')), 'Should list 童小點地圖物品圖卡 (修12) (12)');
     assert.ok(deckOptions.some(t => t.includes('水果範例圖卡 (20)')), 'Should list 水果範例圖卡 (20)');
     assert.ok(deckOptions.some(t => t.includes('童小點地圖物品圖卡 (17)')), 'Should list 童小點地圖物品圖卡 (17)');
 
@@ -73,13 +76,19 @@ async function run() {
     await page.waitForTimeout(200);
     const pillMapDeck = await page.textContent('#pillCards');
     assert.ok(pillMapDeck.includes('17 / 17'), 'Expected 17 / 17 for 童小點地圖物品圖卡, got ' + pillMapDeck);
+    await page.click('#btnCloseSettings');
     if (saveShots) {
       await page.screenshot({ path: path.join(SHOT_DIR, 'screen_map_deck_slot.png'), fullPage: false });
     }
+    await page.click('#btnOpenSettings');
     await page.selectOption('#selHomeDeck', '水果範例圖卡');
     await page.waitForTimeout(150);
+    const pillFruitDeck = await page.textContent('#pillCards');
+    assert.ok(pillFruitDeck.includes('20 / 20'), 'Expected 20 / 20 for 水果範例圖卡, got ' + pillFruitDeck);
+    await page.selectOption('#selHomeDeck', '童小點地圖物品圖卡 (修12)');
+    await page.waitForTimeout(150);
 
-    // Test 1格 / 2格並列 / 3格並列 / 三連驚喜 layouts on Slot Machine
+    // Test 1格 / 2格並列 / 3格並列 / 三連驚喜 layouts on Slot Machine inside Settings
     await page.click('[data-slot-layout="1"]');
     assert.equal(await page.locator('.slot-reel-window').count(), 1, '1格 layout should show 1 reel');
     await page.click('[data-slot-layout="2"]');
@@ -89,9 +98,6 @@ async function run() {
     await page.click('[data-slot-layout="3"]');
     assert.equal(await page.locator('.slot-reel-window').count(), 3, '3格 layout should show 3 reels');
 
-    // Open Advanced Settings -> configure spotlight timer to 2s -> close
-    await page.click('#btnOpenSettings');
-    await page.waitForSelector('#settingsModal.is-open');
     if (saveShots) {
       await page.screenshot({ path: path.join(SHOT_DIR, 'screen_advanced_settings.png'), fullPage: false });
     }
@@ -121,10 +127,10 @@ async function run() {
       below: t.dataset.belowLabel
     })));
     assert.equal(reelStates.length, 3);
-    const orderedNames = fs.readdirSync(path.join(ROOT, 'cards', '水果範例圖卡'))
-      .filter(f => f.endsWith('.svg'))
+    const orderedNames = fs.readdirSync(path.join(ROOT, 'cards', '童小點地圖物品圖卡 (修12)'))
+      .filter(f => f.endsWith('.webp'))
       .sort((a, b) => a.localeCompare(b, 'zh-Hant'))
-      .map(f => f.replace(/\.svg$/, ''));
+      .map(f => f.replace(/\.webp$/, ''));
     for (const st of reelStates) {
       assert.ok(st.center && slotWinnerText.includes(st.center), 'Landed reel label "' + st.center + '" must match winner modal without swapping');
       const idx = orderedNames.indexOf(st.center);
@@ -253,18 +259,62 @@ async function run() {
 
     await context.close();
 
-    // 2. iPad Portrait Viewport Check (768x1024)
+    // 2. iPad Portrait Viewport Check (768x1024) & Full-Screen Kiosk Verification
     const ipadCtx = await browser.newContext({ viewport: { width: 768, height: 1024 } });
     const ipadPage = await ipadCtx.newPage();
     ipadPage.on('pageerror', err => errors.push('IPAD_PAGEERROR: ' + err.message));
     await ipadPage.goto(INDEX_URL, { waitUntil: 'load' });
     await ipadPage.waitForTimeout(250);
-    const overflowIpad = await ipadPage.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-    assert.equal(overflowIpad, false, 'iPad portrait should have no horizontal overflow');
+    const ipadPortraitMetrics = await ipadPage.evaluate(() => {
+      const slot = document.querySelector('.slot-machine-wrap').getBoundingClientRect();
+      const cardImg = document.querySelector('.slot-cell-img').getBoundingClientRect();
+      return {
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        slotWidthRatio: slot.width / window.innerWidth,
+        slotHeightRatio: slot.height / window.innerHeight,
+        cardHeight: cardImg.height
+      };
+    });
+    assert.equal(ipadPortraitMetrics.overflow, false, 'iPad portrait should have no horizontal overflow');
+    assert.ok(ipadPortraitMetrics.slotWidthRatio >= 0.94, 'iPad portrait slot machine should span >=94% width, got ' + ipadPortraitMetrics.slotWidthRatio);
+    assert.ok(ipadPortraitMetrics.slotHeightRatio >= 0.94, 'iPad portrait slot machine should span >=94% height, got ' + ipadPortraitMetrics.slotHeightRatio);
+    assert.ok(ipadPortraitMetrics.cardHeight >= 220, 'iPad portrait card image should be >=220px tall, got ' + ipadPortraitMetrics.cardHeight);
     if (saveShots) {
       await ipadPage.screenshot({ path: path.join(SHOT_DIR, 'screen_ipad_portrait.png'), fullPage: false });
     }
     await ipadCtx.close();
+
+    // 2b. iPad Landscape Viewport Check (1024x768) + Giant Readable Cards + Fullscreen Toggle inside Settings
+    const ipadLandCtx = await browser.newContext({ viewport: { width: 1024, height: 768 } });
+    const ipadLandPage = await ipadLandCtx.newPage();
+    ipadLandPage.on('pageerror', err => errors.push('IPAD_LAND_PAGEERROR: ' + err.message));
+    await ipadLandPage.goto(INDEX_URL, { waitUntil: 'load' });
+    await ipadLandPage.waitForTimeout(250);
+    const ipadLandMetrics = await ipadLandPage.evaluate(() => {
+      const slot = document.querySelector('.slot-machine-wrap').getBoundingClientRect();
+      const cardImg = document.querySelector('.slot-cell-img').getBoundingClientRect();
+      return {
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        slotWidthRatio: slot.width / window.innerWidth,
+        slotHeightRatio: slot.height / window.innerHeight,
+        cardHeight: cardImg.height
+      };
+    });
+    assert.equal(ipadLandMetrics.overflow, false, 'iPad landscape should have no horizontal overflow');
+    assert.ok(ipadLandMetrics.slotWidthRatio >= 0.95, 'iPad landscape slot machine should span >=95% width, got ' + ipadLandMetrics.slotWidthRatio);
+    assert.ok(ipadLandMetrics.slotHeightRatio >= 0.94, 'iPad landscape slot machine should span >=94% height, got ' + ipadLandMetrics.slotHeightRatio);
+    assert.ok(ipadLandMetrics.cardHeight >= 260, 'iPad landscape card image should be >=260px tall, got ' + ipadLandMetrics.cardHeight);
+    if (saveShots) {
+      await ipadLandPage.screenshot({ path: path.join(SHOT_DIR, 'screen_ipad_landscape.png'), fullPage: false });
+    }
+    await ipadLandPage.click('#btnOpenSettings');
+    await ipadLandPage.click('#btnFullscreen');
+    await ipadLandPage.waitForTimeout(150);
+    const isImmersive = await ipadLandPage.evaluate(() => document.body.classList.contains('is-immersive-fullscreen'));
+    assert.equal(isImmersive, true, 'Fullscreen button should activate immersive full-screen mode');
+    await ipadLandPage.click('#btnFullscreen');
+    await ipadLandPage.click('#btnCloseSettings');
+    await ipadLandCtx.close();
 
     // 3. iPhone Portrait Viewport Check (390x844)
     const iphoneCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });

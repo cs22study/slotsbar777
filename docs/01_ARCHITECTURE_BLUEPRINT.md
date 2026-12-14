@@ -8,7 +8,7 @@
 
 ## 2. 跨平台圖卡載入機制設計
 為解決不同作業系統對「讀取資料夾全部圖卡」之瀏覽器權限差異，設計三軌並存機制：
-- **軌道 A（打包內嵌）**：將圖卡放入專案 `cards/` 資料夾，執行 `npm run build` 後自動封裝進 `index.html` 的 `window.__BUNDLED_CARDS__`。
+- **軌道 A（GitHub Pages 雲端資料夾與單機打包內嵌）**：將圖卡放入專案 `cards/` 獨立資料夾（預設優先載入 `cards/童小點地圖物品圖卡 (修12)/` 12 張精選圖卡，並包含 `水果範例圖卡` 20 張與 `童小點地圖物品圖卡` 17 張），執行 `npm run build` 後自動封裝進 `index.html` 的 `window.__BUNDLED_CARDS__` 與 `window.__BUNDLED_DECKS__`，推送至 GitHub Pages 後 iPad 開啟網址即可直接使用；同時 `sw.js` 採 Network-First 導覽策略確保線上更新即時生效。
 - **軌道 B（PC / Android 資料夾直選）**：使用 `<input type="file" webkitdirectory directory multiple accept="image/*">` 一鍵載入指定資料夾內全部圖卡。
 - **軌道 C（Apple iPad / iPhone 通用批次選取）**：iOS Safari 不支援 `webkitdirectory`，故提供專屬「批次全選圖卡」按鈕 (`multiple accept="image/*"`) 與拖曳上傳，在 iOS「檔案」App 進入目標資料夾後點「全選」即可一次載入全部圖卡並寫入 IndexedDB 離線保存。
 

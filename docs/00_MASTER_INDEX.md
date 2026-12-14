@@ -1,7 +1,7 @@
 # 00_MASTER_INDEX — 抽牌選號器_網頁轉盤看手氣lucky 總覽索引
 
-> 最後更新：2026-12-11
-> 專案狀態：核心功能、單機打包 (`index.html`)、跨裝置 RWD、軟刪除/復原、GAS 選用雲端模組與自動化測試均已完成並驗證通過。
+> 最後更新：2026-12-14
+> 專案狀態：已完成 iPad 全版面放大與全螢幕模式、12 張童小點精選圖卡綁定 GitHub Pages 雲端資料夾並設為預設、單機打包 (`index.html`)、跨裝置 RWD、軟刪除/復原、GAS 選用雲端模組與自動化測試均已完成並驗證通過。
 
 ## 1. 專案定位
 - **名稱**：`抽牌選號器_網頁轉盤看手氣lucky`
@@ -21,8 +21,11 @@
 | [07_RECOVERY_RUNBOOK.md](./07_RECOVERY_RUNBOOK.md) | Git / clasp 雙向版控與軟刪除災難復原手冊 |
 | `抽牌選號器_操作手冊.docx` | 圖文並茂之 Word 詳細操作手冊 |
 | `抽牌選號器_操作手冊.pdf` | 同步輸出之 PDF 詳細操作手冊 |
+| `童小點闖關遊戲玩法_3關卡.docx` | 童小點闖關遊戲玩法（1 格 / 2 格 / 3 格）可編輯 Word 說明卡 |
+| `童小點闖關遊戲玩法_3關卡.pdf` | 童小點闖關遊戲玩法（1 格 / 2 格 / 3 格）3 頁 A4 橫式列印 PDF |
+| `images/gameplay_level1_1slot.png` ～ `level3_3slots.png` | 3 張闖關遊戲玩法圖卡（1 格 / 2 格 / 3 格抽籤與童小點手把操控） |
 | `images/workflow_overview.png` | 簡要系統操作流程圖 |
-| `images/screen_*.png` | 電腦 / iPad / iPhone 實機測試截圖 |
+| `images/screen_*.png` | 電腦 / iPad 橫直式 / iPhone 實機測試截圖 |
 
 ## 3. 快速指令速查
 ```bash
@@ -37,4 +40,7 @@ npm run test:e2e
 
 # 產生操作流程圖與 docx / pdf 操作手冊
 npm run docs:manual
+
+# 產生童小點闖關 3 張遊戲玩法圖卡與 pdf / docx
+npm run docs:gameplay
 ```

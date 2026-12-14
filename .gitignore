@@ -6,3 +6,8 @@ Thumbs.db
 test-results/
 docs/images/tmp_*
 cards_raw_backup/
+ios/build/
+ios/dist/
+ios/*.xcodeproj/
+ios/LuckySlotApp/Web/
+ios/LuckySlotApp/Assets.xcassets/

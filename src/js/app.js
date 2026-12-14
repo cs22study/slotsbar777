@@ -111,6 +111,7 @@
         id: c.id,
         label: c.name,
         sublabel: c.source === 'local' ? '資料夾圖卡' : '內建幸運卡',
+        showRawLabel: c.source === 'local',
         dataUrl: c.dataUrl
       }));
     }
@@ -662,14 +663,14 @@
       } else if (mode === 'cards') {
         targets = [0, 1, 2].map(i => {
           const c = drawRes.pickedCards[i] || firstCard;
-          return { id: c.id, label: c.name, dataUrl: c.dataUrl };
+          return { id: c.id, label: c.name, dataUrl: c.dataUrl, showRawLabel: c.source === 'local' };
         });
       } else {
         const card1 = drawRes.pickedCards[1] || firstCard;
         targets = [
           { id: 'seat_' + firstSeat, label: firstSeat + ' 號', shortLabel: String(firstSeat) },
-          { id: firstCard.id, label: firstCard.name, dataUrl: firstCard.dataUrl },
-          { id: card1.id, label: card1.name, dataUrl: card1.dataUrl }
+          { id: firstCard.id, label: firstCard.name, dataUrl: firstCard.dataUrl, showRawLabel: firstCard.source === 'local' },
+          { id: card1.id, label: card1.name, dataUrl: card1.dataUrl, showRawLabel: card1.source === 'local' }
         ];
       }
       setBusy(true);
@@ -740,7 +741,7 @@
       items = availSeats.map(n => ({ id: 'seat_' + n, label: n + ' 號', seat: n }));
       targetIndex = Math.max(0, items.findIndex(x => x.seat === drawRes.pickedSeats[0]));
     } else if (mode === 'cards') {
-      items = availCards.map(c => ({ id: c.id, label: c.name, dataUrl: c.dataUrl }));
+      items = availCards.map(c => ({ id: c.id, label: c.name, dataUrl: c.dataUrl, showRawLabel: c.source === 'local' }));
       targetIndex = Math.max(0, items.findIndex(x => x.id === (drawRes.pickedCards[0] && drawRes.pickedCards[0].id)));
     } else {
       const seat0 = drawRes.pickedSeats[0];
@@ -1023,6 +1024,53 @@
       const cur = store.getState().settings.soundEnabled;
       store.updateSettings({ soundEnabled: !cur });
     });
+
+    const btnFullscreen = $('btnFullscreen');
+    if (btnFullscreen) {
+      const syncFullscreenUi = () => {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        const active = !!fsEl || document.body.classList.contains('is-immersive-fullscreen');
+        btnFullscreen.textContent = active ? '🗗 退出全螢幕' : '⛶ 全螢幕';
+        btnFullscreen.classList.toggle('is-active', active);
+        if (wheelCtrl && store.getState().settings.drawStyle === 'wheel') {
+          setTimeout(() => wheelCtrl.resize(), 80);
+        }
+      };
+
+      btnFullscreen.addEventListener('click', async () => {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        const immersive = document.body.classList.contains('is-immersive-fullscreen');
+        if (fsEl || immersive) {
+          document.body.classList.remove('is-immersive-fullscreen');
+          try {
+            if (fsEl && document.exitFullscreen) await document.exitFullscreen();
+            else if (fsEl && document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } catch (_) {}
+          syncFullscreenUi();
+          return;
+        }
+        document.body.classList.add('is-immersive-fullscreen');
+        try {
+          const rootEl = document.documentElement;
+          if (rootEl.requestFullscreen) await rootEl.requestFullscreen();
+          else if (rootEl.webkitRequestFullscreen) rootEl.webkitRequestFullscreen();
+        } catch (_) {}
+        syncFullscreenUi();
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          document.body.classList.remove('is-immersive-fullscreen');
+        }
+        syncFullscreenUi();
+      });
+      document.addEventListener('webkitfullscreenchange', () => {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          document.body.classList.remove('is-immersive-fullscreen');
+        }
+        syncFullscreenUi();
+      });
+    }
 
     $('btnTheme').addEventListener('click', () => {
       const cur = store.getState().settings.theme;
